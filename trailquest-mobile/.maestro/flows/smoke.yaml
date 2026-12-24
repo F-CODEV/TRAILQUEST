@@ -1,0 +1,10 @@
+appId: com.fcodev.trailquest
+name: App opens on the home screen
+tags:
+  - smoke
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: home-screen
+- assertVisible: TrailQuest
