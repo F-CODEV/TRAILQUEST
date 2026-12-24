@@ -1,0 +1,27 @@
+#!/bin/sh
+# Stops a commit that would publish credentials, personal documents or a
+# personal email address. Install with scripts/setup-hooks.sh.
+set -eu
+
+fail() {
+  echo "pre-commit: $1" >&2
+  exit 1
+}
+
+staged=$(git diff --cached --name-only --diff-filter=ACMR)
+
+forbidden=$(printf '%s\n' "$staged" |
+  grep -E '(^|/)\.env(\.|$)|(^|/)\.mcp\.json$|\.(p8|p12|jks|keystore|pem|mobileprovision)$|(^|/)(google-services\.json|GoogleService-Info\.plist)$|^docs/' |
+  grep -vE '(^|/)\.env\.example$|^docs/(PRD|ROADMAP)\.md$|^docs/guias/' || true)
+[ -z "$forbidden" ] || fail "these files must stay on your machine:
+$forbidden"
+
+email=$(git var GIT_AUTHOR_IDENT | sed -E 's/.*<(.*)>.*/\1/')
+case "$email" in
+*@users.noreply.github.com | noreply@anthropic.com) ;;
+*) fail "the commit email would be public. Run: scripts/setup-hooks.sh" ;;
+esac
+
+command -v gitleaks >/dev/null 2>&1 || fail "gitleaks is not installed. Run: brew install gitleaks"
+gitleaks git --pre-commit --staged --redact --no-banner --log-level warn ||
+  fail "gitleaks found a possible secret in the staged changes"
