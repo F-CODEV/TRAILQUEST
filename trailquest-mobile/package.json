@@ -53,7 +53,10 @@
     "test:watch": "jest --watch",
     "test:cov": "jest --coverage",
     "e2e": "maestro test .maestro",
-    "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test"
+    "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test",
+    "ci": "pnpm run verify",
+    "e2e:build": "node scripts/e2e.mjs build",
+    "e2e:ci": "node scripts/e2e.mjs run"
   },
   "private": true,
   "engines": {

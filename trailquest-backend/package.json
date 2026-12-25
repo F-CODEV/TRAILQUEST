@@ -22,7 +22,8 @@
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "env:init": "node ../scripts/env-init.mjs .",
-    "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test"
+    "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test",
+    "ci": "pnpm run verify && pnpm run build && pnpm run test:e2e"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

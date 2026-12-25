@@ -41,3 +41,7 @@ example
 # generated native folders
 /ios
 /android
+
+# end-to-end results
+e2e-results/
+coverage/
