@@ -79,6 +79,17 @@ erDiagram
 
 La base de datos impide el duplicado aunque el código falle. El código captura la violación y responde lo que corresponda; no consulta antes para «ver si existe».
 
+## Perfiles
+
+Un disparador sobre `auth.users` crea el perfil al registrarse la cuenta, y se borra con ella. `display_name` admite hasta 50 caracteres (vacío al principio) y `locale` es `es` (por defecto) o `en`.
+
+| Rol | Puede |
+|---|---|
+| `authenticated` | Leer su perfil y cambiar `display_name` y `locale` |
+| `anon` | Nada |
+
+Nadie crea ni borra perfiles desde la API. La función del disparador vive en el esquema `private`, que la Data API no expone.
+
 ## Migraciones
 
 1. `pnpm supabase migration new nombre_del_cambio`.
