@@ -15,6 +15,7 @@ Lo que solo puede hacer el dueño del proyecto: crear cuentas, guardar claves y 
 | [9. Maestro](09-maestro.md) | Para correr los flujos en local |
 | [10. Prueba de carrera](10-prueba-de-carrera.md) | H2-02, H2-13 y H4-09 |
 | [11. Demo en línea](11-demo.md) | V1-01 |
+| [12. Prueba de humo](12-prueba-de-humo.md) | H0-07 |
 
 ## Dónde va cada clave
 
