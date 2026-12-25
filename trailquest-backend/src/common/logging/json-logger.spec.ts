@@ -15,6 +15,10 @@ const sensitive = {
   authorization: `Bearer ${token}`,
 };
 
+// Vitest types its matchers as `any`.
+const anyString: unknown = expect.any(String);
+const anyArray: unknown = expect.any(Array);
+
 function capture() {
   const lines: string[] = [];
   const logger = new JsonLogger((line) => lines.push(line));
@@ -44,7 +48,7 @@ describe('JsonLogger', () => {
     expect(lines).toHaveLength(1);
     expect(lines[0]?.endsWith('\n')).toBe(true);
     expect(entries()[0]).toEqual({
-      timestamp: expect.any(String),
+      timestamp: anyString,
       level: 'log',
       context: 'Bootstrap',
       message: 'Server ready',
@@ -67,7 +71,7 @@ describe('JsonLogger', () => {
     );
 
     expect(entries()[0]).toEqual({
-      timestamp: expect.any(String),
+      timestamp: anyString,
       level: 'log',
       context: 'Http',
       message: 'Request completed',
@@ -84,7 +88,7 @@ describe('JsonLogger', () => {
     logger.log({ method: email, statusCode: latitude, durationMs: 1 });
 
     expect(entries()[0]).toEqual({
-      timestamp: expect.any(String),
+      timestamp: anyString,
       level: 'log',
       durationMs: 1,
     });
@@ -99,6 +103,7 @@ describe('JsonLogger', () => {
     logger.log([sensitive]);
     logger.log({ route: `/api/v1/users/${email}/${token}` });
 
+    expect(lines).toHaveLength(5);
     expectNothingSensitive(lines.join(''));
   });
 
@@ -130,11 +135,10 @@ describe('JsonLogger', () => {
       error: {
         name: 'Error',
         code: '23505',
-        stack: expect.arrayContaining([
-          expect.stringContaining('json-logger.spec.ts'),
-        ]),
+        stack: anyArray,
       },
     });
+    expect(lines.join('')).toContain('json-logger.spec.ts');
   });
 
   it('logs the message of an error that is safe by construction', () => {

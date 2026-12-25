@@ -18,12 +18,12 @@
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
     "test:debug": "vitest --inspect-brk --no-file-parallelism",
-    "test:e2e": "vitest run --config ./vitest.config.e2e.ts",
+    "test:e2e": "nest build && vitest run --config ./vitest.config.e2e.ts",
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "format:check": "prettier --check \"src/**/*.ts\" \"test/**/*.ts\"",
     "env:init": "node ../scripts/env-init.mjs .",
     "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test",
-    "ci": "pnpm run verify && pnpm run build && pnpm run test:e2e"
+    "ci": "pnpm run verify && pnpm run test:e2e"
   },
   "dependencies": {
     "@nestjs/common": "^12.0.1",

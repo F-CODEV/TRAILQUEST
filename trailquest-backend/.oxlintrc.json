@@ -6,7 +6,8 @@
     "promise",
     "vitest",
     "unicorn",
-    "oxc"
+    "oxc",
+    "node"
   ],
   "categories": {
     "correctness": "error",
@@ -26,6 +27,7 @@
     "typescript/ban-ts-comment": "error",
     "import/no-cycle": "error",
     "no-console": "error",
+    "node/no-process-env": "error",
     "typescript/no-extraneous-class": [
       "error",
       {
