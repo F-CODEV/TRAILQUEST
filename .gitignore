@@ -1,2 +1,39 @@
+# OS
 .DS_Store
+
+# Dependencies
+node_modules/
+
+# Personal documents stay on the owner's machine: everything in docs/ is
+# ignored unless it is listed here.
 docs/*
+!docs/PRD.md
+!docs/ROADMAP.md
+!docs/guias/
+
+# Secrets and credentials (.env.example holds fake values only)
+.env
+.env.*
+!.env.example
+*.pem
+*.p8
+*.p12
+*.key
+*.jks
+*.keystore
+*.mobileprovision
+google-services.json
+GoogleService-Info.plist
+credentials.json
+service-account*.json
+
+# Claude Code: skills, rules and hooks are versioned so the cloud agent can use
+# them. Machine-specific files are not.
+.mcp.json
+**/.claude/settings.local.json
+**/.claude/worktrees/
+CLAUDE.local.md
+
+# Supabase CLI
+**/supabase/.branches
+**/supabase/.temp

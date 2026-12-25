@@ -1,0 +1,27 @@
+name: Set up projects
+description: Installs Node, pnpm and the dependencies of the app and the API
+
+inputs:
+  project:
+    description: trailquest-backend, trailquest-mobile or empty for both
+    default: ''
+
+runs:
+  using: composite
+  steps:
+    - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      with:
+        package_json_file: trailquest-backend/package.json
+    - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+      with:
+        node-version-file: .nvmrc
+        cache: pnpm
+        cache-dependency-path: trailquest-*/pnpm-lock.yaml
+    - name: Install dependencies
+      shell: bash
+      env:
+        PROJECT: ${{ inputs.project }}
+      run: |
+        for project in ${PROJECT:-trailquest-backend trailquest-mobile}; do
+          pnpm --dir "$project" install --frozen-lockfile
+        done

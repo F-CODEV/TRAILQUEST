@@ -1,0 +1,3 @@
+# Install scripts stay blocked unless a package really needs one.
+allowBuilds:
+  '@parcel/watcher': false

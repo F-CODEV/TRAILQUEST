@@ -1,0 +1,123 @@
+name: Claude Autofix
+
+# When CI and the review of a pull request opened by Claude end, tells the owner
+# that it is ready or lets Claude fix it, twice at most.
+on:
+  workflow_run:
+    workflows: [CI, Claude Code Review]
+    types: [completed]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-autofix-${{ github.event.workflow_run.head_branch }}
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    if: >-
+      github.event.workflow_run.event == 'pull_request' &&
+      github.event.workflow_run.head_repository.full_name == github.repository &&
+      startsWith(github.event.workflow_run.head_branch, 'claude/')
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      contents: read
+      issues: write
+      pull-requests: write
+    outputs:
+      action: ${{ steps.state.outputs.action }}
+      pr: ${{ steps.state.outputs.pr }}
+      round: ${{ steps.state.outputs.round }}
+      problems: ${{ steps.state.outputs.problems }}
+      ci_run: ${{ steps.state.outputs.ci_run }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+      OWNER: ${{ github.repository_owner }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Read the state of the pull request
+        id: state
+        env:
+          BRANCH: ${{ github.event.workflow_run.head_branch }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: node scripts/ci/pr-state.mjs
+      - name: Ready for the owner
+        if: steps.state.outputs.action == 'ready'
+        env:
+          PR: ${{ steps.state.outputs.pr }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=lista-para-revisar' --silent
+          gh api "repos/$GITHUB_REPOSITORY/pulls/$PR/requested_reviewers" -f "reviewers[]=$OWNER" --silent
+      - name: Ask the owner for help
+        if: steps.state.outputs.action == 'help'
+        env:
+          PR: ${{ steps.state.outputs.pr }}
+          REASON: ${{ steps.state.outputs.reason }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=tu-turno' --silent
+          gh pr comment "$PR" --body "@$OWNER Necesito tu ayuda: $REASON. Responde con \`@claude\` y lo que quieras que haga."
+      - name: Count the correction
+        if: steps.state.outputs.action == 'fix'
+        env:
+          PR: ${{ steps.state.outputs.pr }}
+          ROUND: ${{ steps.state.outputs.round }}
+        run: gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f "labels[]=autocorreccion:$ROUND" --silent
+
+  fix:
+    needs: decide
+    if: needs.decide.outputs.action == 'fix'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      actions: read
+      contents: read
+      issues: read
+      pull-requests: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.event.workflow_run.head_branch }}
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - name: Collect the review comments
+        # Strangers can comment on a public repository: keep only trusted authors.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR: ${{ needs.decide.outputs.pr }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/pulls/$PR/comments" |
+            jq -r --arg owner "$OWNER" '.[]
+              | select(.user.login == "claude[bot]" or .user.login == $owner)
+              | "## \(.path):\(.line // .original_line)\n\(.body)\n"' >"$RUNNER_TEMP/review.md"
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        # The GitHub App token lasts one hour. After that, pushing would fail.
+        timeout-minutes: 55
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: claude[bot]
+          additional_permissions: |
+            actions: read
+          prompt: |
+            Pull request #${{ needs.decide.outputs.pr }} has problems in:
+            ${{ needs.decide.outputs.problems }}. This is correction
+            ${{ needs.decide.outputs.round }} of 2.
+
+            You are on its branch. For CI, read
+            `gh run view ${{ needs.decide.outputs.ci_run }} --log-failed`. For the
+            review, read ${{ runner.temp }}/review.md; some comments may already be solved.
+
+            Find the cause and fix it in the code. Never skip a test, relax a rule or
+            change a check to make it pass. If a review comment is wrong, answer it with
+            the evidence instead of changing the code. Run `pnpm verify` in the projects
+            you changed, then commit and push to this same branch.
+          claude_args: >-
+            --model claude-sonnet-5-6
+            --max-turns 150
+            --allowedTools "Bash(gh pr view:*),Bash(gh pr diff:*),Bash(gh pr comment:*),Bash(gh run view:*),Bash(git push:*)"

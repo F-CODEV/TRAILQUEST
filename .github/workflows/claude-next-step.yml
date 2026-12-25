@@ -1,0 +1,171 @@
+name: Claude Next Step
+
+# Moves the roadmap forward: after a merge, when the owner closes one of their
+# steps, on request, and every hour to resume work that was cut short, either by
+# the usage limit or by the 55 minutes that each run may last.
+on:
+  pull_request:
+    types: [closed]
+    branches: [main]
+  issues:
+    types: [closed]
+  workflow_dispatch:
+    inputs:
+      step:
+        description: Step or PRD section, such as H4-07 or 7.3. Empty means the next one
+        required: false
+        type: string
+      reply_to:
+        description: Issue or pull request where the owner asked for it
+        required: false
+        type: string
+  schedule:
+    - cron: '17 * * * *'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: claude-next-step
+  cancel-in-progress: false
+
+jobs:
+  decide:
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      github.event_name == 'schedule' ||
+      (github.event_name == 'pull_request' &&
+       github.event.pull_request.merged &&
+       github.event.pull_request.head.repo.full_name == github.repository &&
+       startsWith(github.event.pull_request.head.ref, 'claude/')) ||
+      (github.event_name == 'issues' &&
+       github.event.sender.login == github.repository_owner &&
+       github.event.issue.state_reason == 'completed' &&
+       contains(github.event.issue.labels.*.name, 'tu-turno') &&
+       contains(github.event.issue.labels.*.name, 'roadmap'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+    outputs:
+      action: ${{ steps.decide.outputs.action }}
+      step: ${{ steps.decide.outputs.step }}
+      title: ${{ steps.decide.outputs.title }}
+      issue: ${{ steps.decide.outputs.issue }}
+      model: ${{ steps.decide.outputs.model }}
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+      - name: Decide
+        id: decide
+        env:
+          EVENT: ${{ github.event_name == 'pull_request' && 'merged' || github.event_name == 'issues' && 'owner-closed' || github.event_name == 'schedule' && 'schedule' || 'manual' }}
+          BRANCH: ${{ github.event.pull_request.head.ref }}
+          ISSUE_TITLE: ${{ github.event.issue.title }}
+          REQUESTED: ${{ inputs.step }}
+        run: node scripts/ci/next-step.mjs
+      - name: Mark the step as in progress
+        if: steps.decide.outputs.action == 'run'
+        env:
+          ISSUE: ${{ steps.decide.outputs.issue }}
+          ATTEMPT: ${{ steps.decide.outputs.attempt }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels" \
+            -f 'labels[]=en-progreso' -f "labels[]=intento:$ATTEMPT" --silent
+      - name: Tell the owner why the roadmap stopped
+        if: contains(fromJSON('["owner","milestone","blocked","busy","unknown","give-up","already-done","finished"]'), steps.decide.outputs.action)
+        env:
+          ACTION: ${{ steps.decide.outputs.action }}
+          STEP: ${{ steps.decide.outputs.step }}
+          TITLE: ${{ steps.decide.outputs.title }}
+          ISSUE: ${{ steps.decide.outputs.issue }}
+          MILESTONE: ${{ steps.decide.outputs.milestone }}
+          MISSING: ${{ steps.decide.outputs.missing }}
+          REPLY_TO: ${{ inputs.reply_to }}
+          FALLBACK: ${{ github.event.pull_request.number || github.event.issue.number }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          case "$ACTION" in
+            owner) text="Es tu turno: **$STEP $TITLE**. Los pasos están en este issue. Al terminar, ciérralo como completado y sigo solo." ;;
+            milestone) text="Terminó el hito **$MILESTONE**. Revísalo con calma. Para empezar el siguiente, comenta aquí: \`@claude continúa\`" ;;
+            blocked) text="No puedo empezar **$STEP $TITLE** todavía. Falta: $MISSING." ;;
+            give-up) text="Intenté **$STEP $TITLE** varias veces sin terminar. Mira la última ejecución en Actions y dime cómo seguir." ;;
+            busy) text="Hay un PR del roadmap abierto. Intégralo o ciérralo y sigo con el próximo paso." ;;
+            unknown) text="No encontré ese paso. Usa su identificador (H4-07), la sección del PRD (7.3) o parte del título." ;;
+            already-done) text="**$STEP $TITLE** ya está terminado." ;;
+            finished) text="El roadmap está completo." ;;
+          esac
+          case "$ACTION" in
+            owner | milestone | give-up) target=${ISSUE:-$FALLBACK} ;;
+            *) target=${REPLY_TO:-${ISSUE:-$FALLBACK}} ;;
+          esac
+          [ -n "$target" ] || { echo "$text" >>"$GITHUB_STEP_SUMMARY"; exit 0; }
+          gh issue comment "$target" --body "@$OWNER $text"
+          if [ "$ACTION" = owner ]; then
+            gh api "repos/$GITHUB_REPOSITORY/issues/$target/labels" -f 'labels[]=tu-turno' --silent
+          fi
+          if [ "$ACTION" = give-up ]; then
+            gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$target/labels/en-progreso" --silent || true
+          fi
+
+  implement:
+    needs: decide
+    if: needs.decide.outputs.action == 'run'
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    permissions:
+      contents: read
+      issues: write
+      pull-requests: read
+      actions: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: main
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
+        # The GitHub App token lasts one hour. After that, pushing would fail.
+        timeout-minutes: 55
+        with:
+          claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          allowed_bots: claude[bot],github-actions[bot]
+          prompt: |
+            Implement roadmap step ${{ needs.decide.outputs.step }}
+            (${{ needs.decide.outputs.title }}), issue
+            #${{ needs.decide.outputs.issue }}, following "Working on a step" in CLAUDE.md.
+
+            Start with `gh issue view ${{ needs.decide.outputs.issue }} --comments`.
+            The branch name must start with the step ID in lower case, for example
+            claude/h4-07-map-matching: the automation depends on it. If that branch
+            already exists on origin, an earlier run was interrupted: continue from it.
+            Commit and push after each working part, so that nothing is lost if this
+            run ends early.
+
+            You are done when the pull request is open with `gh pr create`. If you
+            cannot finish, comment on the issue in Spanish with what is missing.
+          claude_args: >-
+            --model ${{ needs.decide.outputs.model }}
+            --max-turns 400
+            --allowedTools "Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*),Bash(git push:*)"
+      - name: Check that the pull request exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+          STEP: ${{ needs.decide.outputs.step }}
+          ISSUE: ${{ needs.decide.outputs.issue }}
+        run: |
+          prefix="claude/$(echo "$STEP" | tr '[:upper:]' '[:lower:]')"
+          count=$(gh pr list --state open --json headRefName \
+            --jq "[.[] | select(.headRefName | startswith(\"$prefix\"))] | length")
+          if [ "$count" -eq 0 ]; then
+            echo "::error::Claude ended without opening a pull request for $STEP"
+            exit 1
+          fi
+          labels="repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels"
+          gh api --method DELETE "$labels/en-progreso" --silent || true
