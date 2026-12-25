@@ -14,7 +14,7 @@ const PATTERNS: readonly (readonly [RegExp, string])[] = [
     '[redacted]',
   ],
   // Three or more decimals locate a person within about a hundred metres.
-  [/-?\b\d{1,3}\.\d{3,}/g, '[redacted]'],
+  [/-?\d{1,3}\.\d{3,}/g, '[redacted]'],
 ];
 
 export function scrub(text: string): string {

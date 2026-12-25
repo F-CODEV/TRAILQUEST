@@ -45,6 +45,32 @@ flowchart TB
 
 Un módulo usa a otro por su servicio público o por eventos, nunca por sus tablas.
 
+## Camino de una solicitud
+
+```mermaid
+flowchart LR
+  req[Solicitud] --> ctx[requestContext: identificador y log final]
+  ctx --> body[Lector del cuerpo]
+  body --> pipe[Pipe: esquema Zod]
+  pipe --> handler[Controlador]
+  handler --> res[Respuesta]
+  body -. error .-> problem[sendProblem: problem+json]
+  pipe -. error .-> problem
+  handler -. error .-> problem
+  ctx -. ruta desconocida .-> problem
+```
+
+`src/configure-app.ts` monta lo que no puede declararse en un módulo (el identificador de solicitud, el prefijo `/api/v1` y la respuesta para rutas fuera del prefijo) y lo usan `main.ts` y las pruebas. El filtro y el pipe globales se declaran en `AppModule`.
+
+## Salud y cierre
+
+| Ruta | Pregunta | Depende de |
+|---|---|---|
+| `GET /api/v1/health` | ¿El proceso está vivo? | Nada: reiniciar no arregla una dependencia caída |
+| `GET /api/v1/health/ready` | ¿Puede atender? | Postgres acepta conexiones y la API no se está cerrando |
+
+Hasta que H1-02 añada el cliente de base de datos, la segunda solo abre una conexión TCP a `DATABASE_URL`. Al recibir SIGTERM, `ready` responde 503 durante un segundo y después la API cierra sus módulos.
+
 ## Proceso asíncrono
 
 Finalizar una actividad guarda el cambio y un registro en `outbox_events` **en la misma transacción**. Un publicador pasa esos registros a BullMQ. Si Redis se cae o se vacía, los eventos siguen en Postgres. Los trabajos pueden llegar más de una vez, por eso todos son idempotentes.

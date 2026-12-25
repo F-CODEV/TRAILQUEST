@@ -113,6 +113,7 @@ describe('JsonLogger', () => {
     logger.log(`User ${email} at ${latitude},${longitude} with ${token}`);
     logger.warn('Retrying', `Bearer opaque-7f3a for ${email}`);
     logger.log(latitude);
+    logger.log(`lat${latitude}_lng${longitude}`);
     logger.log('postgresql://admin:hunter2-7f3a@db.internal:5432/app');
 
     const output = lines.join('');

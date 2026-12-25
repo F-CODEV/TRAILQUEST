@@ -17,7 +17,7 @@ No incluye pagos, chat, red social ni navegación giro a giro (PRD 2.2). El regi
 | RNF-01 | Reintentar una solicitud no cambia el resultado | Prueba de integración que envía cada lote dos veces, también en paralelo |
 | RNF-02 | Un usuario no puede leer ni modificar datos de otro | Pruebas de API y de RLS con dos usuarios |
 | RNF-03 | Cobertura de la lógica de dominio de al menos 85% | Umbral en CI |
-| RNF-04 | Ningún log contiene coordenadas, tokens ni correos | Prueba del serializador de logs |
+| RNF-04 | Ningún log contiene coordenadas, tokens ni correos | [Prueba del serializador de logs](../../src/common/logging/json-logger.spec.ts) |
 | RNF-05 | Las búsquedas por cercanía usan índice GiST | Prueba que inspecciona el plan de consulta |
 | RNF-06 | Un trabajo fallido se reintenta y no se pierde si Redis se reinicia | Prueba que vacía Redis y procesa desde la outbox |
 

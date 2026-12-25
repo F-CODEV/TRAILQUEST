@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { parseEnv } from 'node:util';
 import { validateEnv } from './env.js';
 
 const complete = {
@@ -57,6 +59,19 @@ describe('validateEnv', () => {
   it('reports every problem at once', () => {
     expect(failureOf({ NODE_ENV: 'test', PORT: 'x' })).toBe(
       'Invalid configuration: PORT is invalid; DATABASE_URL is missing; SUPABASE_URL is missing',
+    );
+  });
+
+  it('has every variable documented with a valid value in the example', () => {
+    const example = parseEnv(
+      readFileSync(new URL('../../.env.example', import.meta.url), 'utf8'),
+    );
+
+    expect(Object.keys(validateEnv(example)).toSorted()).toEqual(
+      Object.keys(example).toSorted(),
+    );
+    expect(Object.keys(example).toSorted()).toEqual(
+      Object.keys(complete).toSorted(),
     );
   });
 });

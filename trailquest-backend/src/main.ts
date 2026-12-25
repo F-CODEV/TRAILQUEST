@@ -9,7 +9,8 @@ import { configureApp } from './configure-app.js';
 const logger = new JsonLogger();
 // Node would print the whole error as text, message included.
 process.on('uncaughtException', (error) => {
-  logger.fatal(error, 'Process');
+  // As a parameter: whatever was thrown, its text is not written.
+  logger.fatal('Uncaught exception', error, 'Process');
   process.exit(1);
 });
 
