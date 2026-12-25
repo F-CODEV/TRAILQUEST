@@ -26,5 +26,5 @@ Criterios de aceptación de la sección 11 del PRD. Se marca uno solo cuando exi
 ## Entrega
 
 - [ ] Documentación de instalación. (H1-02)
-- [ ] Variables de entorno documentadas. (H1-01)
+- [x] Variables de entorno documentadas. (H1-01) — [prueba](../src/config/env.spec.ts)
 - [ ] CI ejecuta pruebas y análisis estático. (H0-07)

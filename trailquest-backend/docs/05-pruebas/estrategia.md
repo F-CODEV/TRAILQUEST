@@ -8,6 +8,8 @@
 | Contrato | El OpenAPI publicado coincide con el cliente de la app | Comparación en CI | Cada PR |
 | Carga | Lotes simultáneos y consultas espaciales | Se elige en H6-02 | A mano |
 
+`pnpm test:e2e` compila antes de probar: `test/boot.e2e-spec.ts` arranca `dist/main.js` para comprobar el arranque con configuración inválida y el cierre con SIGTERM. Todavía no necesita Supabase local; la preparación se prueba contra un puerto TCP propio.
+
 La base de datos no se simula: las reglas que importan (unicidad, bloqueo, índices, RLS) viven en ella. Sí se simulan Mapbox y las notificaciones.
 
 ## Escenarios obligatorios

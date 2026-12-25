@@ -9,6 +9,45 @@
 - Coordenadas siempre como objeto `{ latitude, longitude }`. PostGIS usa el orden inverso (longitud, latitud); la conversión vive solo en `database/`.
 - Paginación por cursor, no por desplazamiento.
 
+## Configuración
+
+El esquema Zod de `src/config/env.ts` es la única lista de variables. Una nueva se añade allí, en `.env.example` y en el README. El código la pide a `ConfigService<Env, true>`; el linter prohíbe `process.env`.
+
+## Errores
+
+Toda respuesta de error es `application/problem+json` (RFC 9457) y la escribe un solo sitio, `sendProblem`:
+
+| Campo | Contenido |
+|---|---|
+| `type` | Siempre `about:blank` |
+| `title`, `status` | Los del código HTTP |
+| `code` | Estable y en mayúsculas; la app elige su texto con él |
+| `requestId` | El de la cabecera `x-request-id` y el de los logs |
+| `errors` | Solo al fallar la validación: `field` y `message`, sin el valor recibido |
+
+| Lo que se lanza | Estado | `code` |
+|---|---|---|
+| Fallo de un esquema Zod | 400 | `VALIDATION_FAILED` |
+| `DomainError` de tipo `not_found`, `forbidden`, `conflict`, `rule_violation` | 404, 403, 409, 422 | El que declare, por ejemplo `ACTIVITY_ALREADY_COMPLETED` |
+| `HttpException` de Nest o error del lector del cuerpo | El suyo | Según el estado: `NOT_FOUND`, `PAYLOAD_TOO_LARGE`… |
+| Cualquier otra cosa | 500 | `INTERNAL_ERROR` |
+
+El mensaje de una excepción nunca llega al cliente: puede citar la solicitud o una consulta. Si la app necesita distinguir un caso, se le da un `code` propio.
+
+## Logs
+
+Un objeto JSON por línea, con `timestamp`, `level`, `context`, `message` y `requestId`. Se escribe con `Logger` de Nest, pasando los datos como objeto:
+
+```ts
+this.logger.log('Request completed', { method, statusCode, durationMs });
+```
+
+- **Lista de campos permitidos**, en `src/common/logging/log-entry.ts`, cada uno con su esquema. Lo demás se descarta. Para registrar un campo nuevo se añade allí con el esquema más estrecho posible.
+- **Errores:** nombre, código y traza, **sin el mensaje** (un error de Postgres cita los valores de la fila). Solo se escribe el de un `SafeError`, compuesto con texto fijo del código.
+- **Texto libre:** `scrub` quita correos, tokens, credenciales de una URL y números con tres o más decimales. Es la segunda barrera; no justifica interpolar datos en un mensaje.
+- **Rutas:** se registra la plantilla (`/api/v1/activities/:id`), nunca la URL.
+- `debug` y `verbose` no se escriben.
+
 ## Nombres
 
 | Qué | Ejemplo |
@@ -26,5 +65,5 @@
 |---|---|
 | `pnpm verify` | Tipos, lint, formato y pruebas, en paralelo |
 | `pnpm start:dev` | API con recarga |
-| `pnpm test:e2e` | Integración; necesita Supabase local |
+| `pnpm test:e2e` | Compila y prueba la API por HTTP y como proceso |
 | `pnpm env:init` | Crea el archivo de entorno local desde el ejemplo |
