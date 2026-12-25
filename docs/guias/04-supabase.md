@@ -1,0 +1,36 @@
+# 4. Supabase
+
+## Local (desde H1-02)
+
+No necesita cuenta. Corre en Docker con datos que puedes borrar sin miedo.
+
+```bash
+cd trailquest-backend
+pnpm supabase start      # la primera vez descarga las imágenes
+pnpm supabase status     # direcciones y claves locales
+pnpm supabase db reset   # borra todo y aplica las migraciones
+pnpm supabase stop
+```
+
+El panel queda en `http://127.0.0.1:54323`. Los correos de registro no se envían: se leen en el buzón local que muestra `status`.
+
+## En línea (V1-01)
+
+1. En [supabase.com](https://supabase.com/dashboard) usa el proyecto que ya tienes o crea uno en la región más cercana a quien lo probará. Guarda la contraseña de la base en tu gestor de contraseñas.
+2. **Authentication → JWT Keys:** confirma que la clave activa es asimétrica (ES256). Si aparece el secreto heredado, usa **Migrate JWT secret** y luego **Rotate keys**.
+3. **Integrations → Data API:** desactiva **Enable Data API**. La app usa la API de NestJS, así que esa puerta sobra.
+4. **Authentication → URL Configuration:** añade `trailquest://**` a las direcciones de retorno.
+5. **Authentication → SMTP Settings:** configura tu servicio de correo. Sin él, Supabase solo escribe a miembros del proyecto, dos veces por hora.
+6. Aplica las migraciones desde tu terminal, no a través de Claude:
+
+   ```bash
+   pnpm supabase login
+   pnpm supabase link
+   pnpm supabase db push
+   ```
+
+Límites del plan gratis: 500 MB de base de datos, dos proyectos activos, sin copias automáticas y pausa tras una semana sin uso.
+
+## El MCP de Supabase
+
+El tuyo ya es de solo lectura y está limitado a un proyecto. Para reducir más su alcance, en `trailquest-backend/.mcp.json` deja `features=docs,database,debugging`; hoy incluye también `account`, `branching` y `functions`, que no se usan. Ese archivo no se sube al repositorio.

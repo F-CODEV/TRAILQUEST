@@ -35,5 +35,5 @@ service-account*.json
 CLAUDE.local.md
 
 # Supabase CLI
-supabase/.branches
-supabase/.temp
+**/supabase/.branches
+**/supabase/.temp
