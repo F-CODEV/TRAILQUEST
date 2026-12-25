@@ -77,6 +77,8 @@ jobs:
         run: |
           gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels" \
             -f 'labels[]=en-progreso' -f "labels[]=intento:$ATTEMPT" --silent
+          # Left on, closing the issue would look like a step of the owner.
+          gh api --method DELETE "repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels/tu-turno" --silent 2>/dev/null || true
       - name: Tell the owner why the roadmap stopped
         if: contains(fromJSON('["owner","milestone","blocked","busy","unknown","give-up","already-done","finished"]'), steps.decide.outputs.action)
         env:

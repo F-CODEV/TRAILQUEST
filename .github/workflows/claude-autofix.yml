@@ -1,8 +1,8 @@
 name: Claude Autofix
 
 # When the checks of a pull request opened by Claude end, tells the owner that it
-# is ready or lets Claude fix it, twice at most. The commit status
-# "autocorreccion" marks the commits that were already handled.
+# is ready or lets Claude fix it, twice at most. The "autocorreccion" commit
+# statuses mark the commits that were already handled.
 on:
   workflow_run:
     workflows: [CI, Claude Code Review, E2E Mobile]
@@ -61,10 +61,11 @@ jobs:
         env:
           PR: ${{ steps.state.outputs.pr }}
           REASON: ${{ steps.state.outputs.reason }}
+          STATUS: ${{ steps.state.outputs.status }}
           SHA: ${{ github.event.workflow_run.head_sha }}
         run: |
           gh api "repos/$GITHUB_REPOSITORY/statuses/$SHA" -f state=failure \
-            -f context=autocorreccion -f description='Necesita al dueño' --silent
+            -f context="$STATUS" -f description='Necesita al dueño' --silent
           gh api "repos/$GITHUB_REPOSITORY/issues/$PR/labels" -f 'labels[]=tu-turno' --silent
           gh pr comment "$PR" --body "@$OWNER Necesito tu ayuda: $REASON. Responde con \`@claude\` y lo que quieras que haga."
       - name: Count the correction

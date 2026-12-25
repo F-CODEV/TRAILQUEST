@@ -11,11 +11,15 @@ import { pathToFileURL } from 'node:url';
 
 const MAX_ROUNDS = 2;
 const REVIEW = 'Claude Code Review';
-/** Commit status that marks a commit as already corrected or reported. */
-const HANDLED = 'autocorreccion';
+/**
+ * Commit statuses that mark a commit as handled. They are separate because a
+ * review that could not run, once repeated, may still ask for a correction.
+ */
+const CORRECTED = 'autocorreccion';
+const REVIEW_REPORTED = 'autocorreccion/revision';
 
 /** `runs` must be sorted from newest to oldest, as `gh run list` returns them. */
-export function decide({ runs, labels, handled = false }) {
+export function decide({ runs, labels, handled = [] }) {
   const required = ['CI', REVIEW, ...(labels.includes('e2e') ? ['E2E Mobile'] : [])];
   const latest = required.map((name) =>
     runs.find((run) => run.workflowName === name && run.conclusion !== 'skipped'),
@@ -28,14 +32,24 @@ export function decide({ runs, labels, handled = false }) {
   if (labels.includes('revision:cambios')) problems.push('review');
   if (problems.length === 0) return { action: 'ready' };
   // Every workflow that ends asks again about the same commit.
-  if (handled) return { action: 'wait' };
   if (problems.includes(REVIEW)) {
-    return { action: 'help', reason: 'la revisión automática no pudo ejecutarse' };
+    return handled.includes(REVIEW_REPORTED)
+      ? { action: 'wait' }
+      : {
+          action: 'help',
+          reason: 'la revisión automática no pudo ejecutarse',
+          status: REVIEW_REPORTED,
+        };
   }
+  if (handled.includes(CORRECTED)) return { action: 'wait' };
 
   const rounds = labels.filter((label) => label.startsWith('autocorreccion:')).length;
   if (rounds >= MAX_ROUNDS) {
-    return { action: 'help', reason: `siguen los problemas tras ${MAX_ROUNDS} correcciones` };
+    return {
+      action: 'help',
+      reason: `siguen los problemas tras ${MAX_ROUNDS} correcciones`,
+      status: CORRECTED,
+    };
   }
   return {
     action: 'fix',
@@ -61,8 +75,8 @@ function main() {
         ...['--json', 'workflowName,status,conclusion,databaseId'],
       ),
       labels: pr.labels.map((label) => label.name),
-      handled: gh('api', `repos/{owner}/{repo}/commits/${HEAD_SHA}/statuses`).some(
-        (status) => status.context === HANDLED,
+      handled: gh('api', `repos/{owner}/{repo}/commits/${HEAD_SHA}/statuses`).map(
+        (status) => status.context,
       ),
     });
   }
@@ -74,6 +88,7 @@ function main() {
     problems: result.problems?.join(' and ') ?? '',
     failed_runs: result.failedRuns?.join(' ') ?? '',
     reason: result.reason ?? '',
+    status: result.status ?? '',
   };
   console.log(outputs);
   if (GITHUB_OUTPUT) {

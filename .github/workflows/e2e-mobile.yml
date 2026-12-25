@@ -11,8 +11,10 @@ on:
 permissions:
   contents: read
 
+# A run for another label is skipped, so it gets its own group: in the shared one
+# it would cancel the flows that are running.
 concurrency:
-  group: e2e-${{ github.event.pull_request.number || github.ref }}
+  group: e2e-${{ github.event.pull_request.number || github.ref }}${{ github.event.action == 'labeled' && github.event.label.name != 'e2e' && format('-{0}', github.run_id) || '' }}
   cancel-in-progress: true
 
 jobs:
