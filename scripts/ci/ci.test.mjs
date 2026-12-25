@@ -135,6 +135,38 @@ describe('pull request state', () => {
     assert.equal(prState({ runs, labels: [] }).action, 'help');
   });
 
+  test('corrects or reports each commit only once', () => {
+    const handled = ['autocorreccion'];
+    const runs = [run('CI', 'failure'), review];
+    assert.equal(prState({ runs, labels: ['autocorreccion:1'], handled }).action, 'wait');
+    const spent = ['autocorreccion:1', 'autocorreccion:2'];
+    assert.equal(prState({ runs, labels: spent, handled }).action, 'wait');
+    const passing = [run('CI', 'success'), review];
+    assert.equal(prState({ runs: passing, labels: [], handled }).action, 'ready');
+  });
+
+  test('a review that is repeated after failing can still ask for a correction', () => {
+    const ci = run('CI', 'success');
+    const failed = [ci, run('Claude Code Review', 'failure')];
+    const { action, status } = prState({ runs: failed, labels: [] });
+    assert.equal(action, 'help');
+    assert.equal(prState({ runs: failed, labels: [], handled: [status] }).action, 'wait');
+    const labels = ['revision:cambios'];
+    assert.equal(prState({ runs: [ci, review], labels, handled: [status] }).action, 'fix');
+  });
+
+  test('a pull request with the e2e label also needs the Maestro flows', () => {
+    const passing = [run('CI', 'success'), review];
+    const labels = ['e2e'];
+    assert.equal(prState({ runs: passing, labels }).action, 'wait');
+    const skipped = [run('E2E Mobile', 'skipped'), ...passing];
+    assert.equal(prState({ runs: skipped, labels }).action, 'wait');
+    const failing = prState({ runs: [run('E2E Mobile', 'failure'), ...passing], labels });
+    assert.deepEqual([failing.action, failing.problems], ['fix', ['E2E Mobile']]);
+    assert.deepEqual(failing.failedRuns, [7]);
+    assert.equal(prState({ runs: [run('E2E Mobile', 'success'), ...passing], labels }).action, 'ready');
+  });
+
   test('uses the newest run of each workflow', () => {
     const runs = [run('CI', 'success'), run('CI', 'failure'), review];
     assert.equal(prState({ runs, labels: [] }).action, 'ready');

@@ -10,29 +10,53 @@ import { appendFileSync } from 'node:fs';
 import { pathToFileURL } from 'node:url';
 
 const MAX_ROUNDS = 2;
-const REQUIRED = ['CI', 'Claude Code Review'];
+const REVIEW = 'Claude Code Review';
+/**
+ * Commit statuses that mark a commit as handled. They are separate because a
+ * review that could not run, once repeated, may still ask for a correction.
+ */
+const CORRECTED = 'autocorreccion';
+const REVIEW_REPORTED = 'autocorreccion/revision';
 
 /** `runs` must be sorted from newest to oldest, as `gh run list` returns them. */
-export function decide({ runs, labels }) {
-  const latest = REQUIRED.map((name) => runs.find((run) => run.workflowName === name));
+export function decide({ runs, labels, handled = [] }) {
+  const required = ['CI', REVIEW, ...(labels.includes('e2e') ? ['E2E Mobile'] : [])];
+  const latest = required.map((name) =>
+    runs.find((run) => run.workflowName === name && run.conclusion !== 'skipped'),
+  );
   if (latest.some((run) => !run || run.status !== 'completed' || run.conclusion === 'cancelled')) {
     return { action: 'wait' };
   }
-  const [ci, review] = latest;
-  if (review.conclusion !== 'success') {
-    return { action: 'help', reason: 'la revisión automática no pudo ejecutarse' };
-  }
-
-  const problems = [];
-  if (ci.conclusion !== 'success') problems.push('CI');
+  const failed = latest.filter((run) => run.conclusion !== 'success');
+  const problems = failed.map((run) => run.workflowName);
   if (labels.includes('revision:cambios')) problems.push('review');
   if (problems.length === 0) return { action: 'ready' };
+  // Every workflow that ends asks again about the same commit.
+  if (problems.includes(REVIEW)) {
+    return handled.includes(REVIEW_REPORTED)
+      ? { action: 'wait' }
+      : {
+          action: 'help',
+          reason: 'la revisión automática no pudo ejecutarse',
+          status: REVIEW_REPORTED,
+        };
+  }
+  if (handled.includes(CORRECTED)) return { action: 'wait' };
 
   const rounds = labels.filter((label) => label.startsWith('autocorreccion:')).length;
   if (rounds >= MAX_ROUNDS) {
-    return { action: 'help', reason: `siguen los problemas tras ${MAX_ROUNDS} correcciones` };
+    return {
+      action: 'help',
+      reason: `siguen los problemas tras ${MAX_ROUNDS} correcciones`,
+      status: CORRECTED,
+    };
   }
-  return { action: 'fix', round: rounds + 1, problems, ciRun: ci.databaseId };
+  return {
+    action: 'fix',
+    round: rounds + 1,
+    problems,
+    failedRuns: failed.map((run) => run.databaseId),
+  };
 }
 
 function main() {
@@ -51,6 +75,9 @@ function main() {
         ...['--json', 'workflowName,status,conclusion,databaseId'],
       ),
       labels: pr.labels.map((label) => label.name),
+      handled: gh('api', `repos/{owner}/{repo}/commits/${HEAD_SHA}/statuses`).map(
+        (status) => status.context,
+      ),
     });
   }
 
@@ -59,8 +86,9 @@ function main() {
     pr: pr?.number ?? '',
     round: result.round ?? '',
     problems: result.problems?.join(' and ') ?? '',
-    ci_run: result.ciRun ?? '',
+    failed_runs: result.failedRuns?.join(' ') ?? '',
     reason: result.reason ?? '',
+    status: result.status ?? '',
   };
   console.log(outputs);
   if (GITHUB_OUTPUT) {
