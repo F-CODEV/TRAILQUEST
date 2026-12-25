@@ -133,6 +133,22 @@ jobs:
           # and every push is rejected.
           persist-credentials: false
       - uses: ./.github/actions/setup
+      - name: Collect the issue
+        id: issue
+        # Strangers can comment on a public repository: keep only trusted authors.
+        env:
+          GH_TOKEN: ${{ github.token }}
+          ISSUE: ${{ needs.decide.outputs.issue }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          echo "started=$(date -u +%FT%TZ)" >>"$GITHUB_OUTPUT"
+          {
+            gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE" --jq '"# \(.title)\n\n\(.body)\n"'
+            gh api --paginate "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments" |
+              jq -r --arg owner "$OWNER" '.[]
+                | select(.user.login == "claude[bot]" or .user.login == $owner)
+                | "## Comment by \(.user.login)\n\(.body)\n"'
+          } >.git/claude-issue.md
       - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23 # v1
         # The GitHub App token lasts one hour. After that, pushing would fail.
         timeout-minutes: 55
@@ -144,7 +160,7 @@ jobs:
             (${{ needs.decide.outputs.title }}), issue
             #${{ needs.decide.outputs.issue }}, following "Working on a step" in CLAUDE.md.
 
-            Start with `gh issue view ${{ needs.decide.outputs.issue }} --comments`.
+            Start by reading the issue and its trusted comments in .git/claude-issue.md.
             The branch name must start with the step ID in lower case, for example
             claude/h4-07-map-matching: the automation depends on it. If that branch
             already exists on origin, an earlier run was interrupted: continue from it.
@@ -156,19 +172,30 @@ jobs:
           claude_args: >-
             --model ${{ needs.decide.outputs.model }}
             --max-turns 400
+            --permission-mode auto
             --allowedTools "Bash(gh pr create:*),Bash(gh pr view:*),Bash(gh pr list:*),Bash(gh issue view:*),Bash(gh issue comment:*),Bash(gh issue create:*),Bash(git push:*)"
       - name: Check that the pull request exists
         env:
           GH_TOKEN: ${{ github.token }}
           STEP: ${{ needs.decide.outputs.step }}
           ISSUE: ${{ needs.decide.outputs.issue }}
+          OWNER: ${{ github.repository_owner }}
+          STARTED: ${{ steps.issue.outputs.started }}
         run: |
+          labels="repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels"
           prefix="claude/$(echo "$STEP" | tr '[:upper:]' '[:lower:]')"
           count=$(gh pr list --state open --json headRefName \
             --jq "[.[] | select(.headRefName | startswith(\"$prefix\"))] | length")
           if [ "$count" -eq 0 ]; then
+            # A comment means that Claude needs an answer: retrying would not help.
+            questions=$(gh api "repos/$GITHUB_REPOSITORY/issues/$ISSUE/comments?since=$STARTED" \
+              --jq '[.[] | select(.user.login == "claude[bot]")] | length')
+            if [ "$questions" -gt 0 ]; then
+              gh api --method DELETE "$labels/en-progreso" --silent || true
+              gh api "$labels" -f 'labels[]=tu-turno' --silent
+              gh issue comment "$ISSUE" --body "@$OWNER No pude terminar **$STEP** y expliqué por qué arriba. Responde aquí y luego comenta \`@claude continúa con $STEP\`."
+            fi
             echo "::error::Claude ended without opening a pull request for $STEP"
             exit 1
           fi
-          labels="repos/$GITHUB_REPOSITORY/issues/$ISSUE/labels"
           gh api --method DELETE "$labels/en-progreso" --silent || true

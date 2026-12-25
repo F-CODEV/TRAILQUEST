@@ -29,7 +29,7 @@ Después del paso 8, comenta ahí `@claude continúa` para empezar H1-01.
 
 Anota en el issue el número de paso y abre **Actions** para ver qué flujo falló. Los fallos que se pueden esperar:
 
-- **Claude no abre el PR (paso 2).** Hay que darle un token propio, limitado a este repositorio. Avísame en una sesión en la computadora: el cambio es en los flujos.
+- **Claude no abre el PR (paso 2) o no corrige (paso 4).** Lee su comentario: suele decir qué permiso le faltó. El cambio es en los flujos y se hace en una sesión en la computadora.
 - **CI no corre en el PR de Claude (paso 3).** En **Settings → Actions → General**, revisa si se exige aprobar las ejecuciones.
 - **El merge no inicia nada (paso 7).** Lanza «Claude Next Step» a mano desde **Actions → Run workflow** y anótalo.
 
