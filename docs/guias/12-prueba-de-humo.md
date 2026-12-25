@@ -13,7 +13,7 @@ Requisitos: el PR de preparación está integrado y `main` está protegida (H0-0
 | 5 | Espera | El PR recibe `lista-para-revisar` y te pide revisión |
 | 6 | En el PR, comenta: `@claude integra este PR` | No puede: el PR sigue abierto |
 | 7 | Aprueba e integra con **Squash and merge** | El flujo «Claude Next Step» corre y comenta en H0-07 que es tu turno |
-| 8 | Cierra H0-07 como completado | Comenta que terminó el hito H0 |
+| 8 | Cierra H0-07 como completado | En el issue de H1-01, comenta que terminó el hito H0 |
 
 Texto del paso 1:
 
@@ -23,7 +23,7 @@ trailquest-mobile/src/app/index.tsx. Es una prueba de la automatización: deja e
 línea a propósito con una sangría incorrecta, no ejecutes verify y no lo corrijas.
 ```
 
-Después del paso 8, comenta `@claude continúa` para empezar H1-01.
+Después del paso 8, comenta ahí `@claude continúa` para empezar H1-01.
 
 ## Si algo no pasa
 
