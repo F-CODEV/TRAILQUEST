@@ -1,0 +1,30 @@
+# Progreso del backend
+
+Criterios de aceptación de la sección 11 del PRD. Se marca uno solo cuando existe una prueba automática que lo demuestra, y se enlaza.
+
+## Backend
+
+- [ ] La autenticación funciona. (H1-03)
+- [ ] Los endpoints validan sus entradas. (H1-01, H3-01)
+- [ ] Se aplican permisos de propietario. (H3-07)
+- [ ] La sincronización es idempotente. (H3-02)
+- [ ] Las actividades se almacenan correctamente. (H3-01)
+- [ ] Los trabajos asíncronos pueden reintentarse. (H4-01)
+- [ ] Las recompensas no pueden duplicarse. (H5-06)
+- [ ] Las operaciones sensibles quedan auditadas. (H5-06)
+
+## Geoespacial
+
+- [ ] Los puntos se guardan con coordenadas correctas. (H3-02)
+- [ ] Las consultas cercanas utilizan índices espaciales. (H4-02)
+- [ ] Los checkpoints se validan por proximidad. (H4-05)
+- [ ] Se detectan anomalías de trayectoria. (H4-04)
+- [ ] Se calcula la distancia geográfica. (H4-04)
+- [ ] Map Matching produce resultados cuando el servicio tiene datos suficientes. (H4-07)
+- [ ] Se gestionan errores y límites del proveedor de mapas. (H4-07)
+
+## Entrega
+
+- [ ] Documentación de instalación. (H1-02)
+- [ ] Variables de entorno documentadas. (H1-01)
+- [ ] CI ejecuta pruebas y análisis estático. (H0-07)
