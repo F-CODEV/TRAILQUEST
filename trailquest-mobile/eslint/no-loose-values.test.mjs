@@ -48,6 +48,15 @@ test('rejects literal colors and visible text', async () => {
     "  const i = <View accessibilityLabel={on ? 'Close' : undefined} />;",
     "  const j = { title: 'Profile' };",
     "  Alert.alert('Careful');",
+    '  const k = <Text>{on ? `Lap ${String(on)}` : null}</Text>;',
+    '  const l = <Text>{on && `Lap ${String(on)}`}</Text>;',
+    '  const m = <View accessibilityLabel={on ? `Close ${String(on)}` : undefined} />;',
+    "  const n = <Text>{on ? 'Yes' : on === false ? 'No' : null}</Text>;",
+    "  const o = <Text>{'Lap ' + String(on) + ' of ' + String(on)}</Text>;",
+    '  const p = { title: `Lap ${String(on)}` };',
+    '  Alert.alert(`Lap ${String(on)}`);',
+    "  const q = { boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)' };",
+    "  const r = { boxShadow: '0 0 4px #000' };",
   ];
 
   assert.deepEqual(
@@ -65,6 +74,8 @@ test('accepts tokens, translations and values that nobody reads', async () => {
     '  const b = <View accessibilityRole="radio" accessibilityLabel={t.pause} />;',
     "  const c = <Text>{on ? t.pause : ' · '}</Text>;",
     "  const d = <View>{t.pause === 'x' && <Text>{t.pause}</Text>}</View>;",
+    '  const e = <Text>{on ? `${t.pause} · ${t.pause}` : null}</Text>;',
+    "  const f = { href: '/routes#add', tag: 'issue#123' };",
   ];
 
   assert.deepEqual(await looseValueLines(allowed), []);

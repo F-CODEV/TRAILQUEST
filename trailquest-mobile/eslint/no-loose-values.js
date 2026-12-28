@@ -12,23 +12,36 @@ const TEXT_PROP =
   '/^(accessibilityHint|accessibilityLabel|alt|aria-label|headerTitle|label|message|placeholder|subtitle|title)$/';
 const TEXT_OPTION = '/^(headerTitle|tabBarAccessibilityLabel|tabBarLabel|title)$/';
 
+/** Expressions that pass one of their strings on to whoever holds them. */
+const WRAPPER =
+  ":matches(ConditionalExpression, LogicalExpression, BinaryExpression[operator='+'])";
+
+/** The paths from `parent` to its value, through up to three nested wrappers. */
+const paths = (parent) =>
+  [0, 1, 2, 3].map((depth) => [parent, ...Array(depth).fill(WRAPPER)].join(' > '));
+
 /** Every way of writing a string where `parent` expects a value. */
-const written = (parent, filter) => [
-  `${parent} > Literal${filter}`,
-  `${parent} > :matches(ConditionalExpression, LogicalExpression) > Literal${filter}`,
-  `${parent} > BinaryExpression[operator='+'] > Literal${filter}`,
-];
+const written = (parent, filter) =>
+  paths(parent).map((path) => `${path} > Literal${filter}`);
 
 const template = (parent) =>
-  `${parent} > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`;
+  paths(parent).map(
+    (path) => `${path} > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`,
+  );
 
 const CHILD = ':matches(JSXElement, JSXFragment) > JSXExpressionContainer';
 const PROP = `JSXAttribute[name.name=${TEXT_PROP}]`;
 
+// A color anywhere in a string, such as in `boxShadow`. `#` must start a word, so
+// that a fragment such as `/routes#add` is not taken for a color.
+const HEX = '/(^|[\\s,(])#([\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})(?![\\w-])/i';
+const COLOR_FUNCTION = '/\\b(rgb|hsl|hwb)a?\\(/i';
+
 const colors = [
-  'Literal[value=/^#([\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})$/i]',
-  'Literal[value=/^(rgb|hsl|hwb)a?\\(/i]',
-  'TemplateElement[value.raw=/(#([\\da-f]{6}|[\\da-f]{8})\\b|(rgb|hsl|hwb)a?\\()/i]',
+  `Literal[value=${HEX}]`,
+  `Literal[value=${COLOR_FUNCTION}]`,
+  `TemplateElement[value.raw=${HEX}]`,
+  `TemplateElement[value.raw=${COLOR_FUNCTION}]`,
   ...written(`Property[key.name=${COLOR_NAME}]`, NAMED_COLOR),
   ...written(`JSXAttribute[name.name=${COLOR_NAME}]`, NAMED_COLOR),
   ...written(
@@ -40,12 +53,14 @@ const colors = [
 const texts = [
   `JSXText${HAS_LETTERS}`,
   ...written(CHILD, HAS_LETTERS),
-  template(CHILD),
+  ...template(CHILD),
   `${PROP} > Literal${HAS_LETTERS}`,
   ...written(`${PROP} > JSXExpressionContainer`, HAS_LETTERS),
-  template(`${PROP} > JSXExpressionContainer`),
+  ...template(`${PROP} > JSXExpressionContainer`),
   ...written(`Property[key.name=${TEXT_OPTION}]`, HAS_LETTERS),
-  `CallExpression[callee.object.name='Alert'] > Literal${HAS_LETTERS}`,
+  ...template(`Property[key.name=${TEXT_OPTION}]`),
+  ...written(`CallExpression[callee.object.name='Alert']`, HAS_LETTERS),
+  ...template(`CallExpression[callee.object.name='Alert']`),
   `CallExpression[callee.object.name='Alert'] Property[key.name='text'] > Literal${HAS_LETTERS}`,
 ];
 

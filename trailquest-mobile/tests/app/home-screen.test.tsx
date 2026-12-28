@@ -1,19 +1,16 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
-import { useLocales } from 'expo-localization';
 import Storage from 'expo-sqlite/kv-store';
 
 import HomeScreen from '@/app/index';
+import type { DeviceLocale } from '@/i18n/locale';
 import { ThemeProvider } from '@/theme/theme-provider';
 
-jest.mock('expo-localization', () => ({ useLocales: jest.fn() }));
+const mockUseLocales = jest.fn<DeviceLocale[], []>();
+jest.mock('expo-localization', () => ({ useLocales: () => mockUseLocales() }));
 
 const speak = (languageCode: 'es' | 'en') => {
-  jest.mocked(useLocales).mockReturnValue([
-    {
-      languageCode,
-      languageTag: languageCode,
-      measurementSystem: 'metric',
-    } as ReturnType<typeof useLocales>[number],
+  mockUseLocales.mockReturnValue([
+    { languageCode, languageTag: languageCode, measurementSystem: 'metric' },
   ]);
 };
 
