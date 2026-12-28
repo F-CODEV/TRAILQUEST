@@ -8,3 +8,5 @@ pnpm-lock.yaml
 expo-env.d.ts
 *.md
 assets
+# Written by `pnpm contract:generate`, which checks it byte by byte.
+src/core/network/api.generated.ts

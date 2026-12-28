@@ -14,6 +14,8 @@ pnpm start:dev         # API with reload
 pnpm verify            # types, lint, format and unit tests; no Docker needed
 pnpm supabase test db  # pgTAP tests of the policies
 pnpm test:e2e          # builds, then tests the API against the local Supabase
+pnpm contract:export   # writes openapi.json from the code
+pnpm contract:check    # fails if openapi.json is out of date
 pnpm run ci            # all of the above; resets the local database, then stops it
 ```
 
@@ -70,6 +72,10 @@ Errors are `application/problem+json` with a stable `code` and the `requestId`, 
   "errors": [{ "field": "latitude", "message": "Too big: expected number to be <=90" }]
 }
 ```
+
+## Contract
+
+[`openapi.json`](openapi.json) is generated from the Zod schemas and `@Endpoint` descriptions of the routes; the app generates its types from it. Never edit it. After changing a route or a schema, run `pnpm contract:export` here and `pnpm contract:generate` in the app, and commit both files. Outside production, the API serves interactive documentation at `/api/v1/docs` (JSON at `/api/v1/docs-json`), without authentication.
 
 ## Logs
 

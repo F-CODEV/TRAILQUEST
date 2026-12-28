@@ -21,4 +21,12 @@ Equivalencias entre lo que ya se domina en Flutter y cómo está resuelto en est
 
 ## Por paso
 
-Todavía no hay pasos móviles terminados. Formato: qué problema había, cómo se haría en Flutter, cómo se hizo aquí y por qué.
+Formato: qué problema había, cómo se haría en Flutter, cómo se hizo aquí y por qué.
+
+### H1-05: tipos de la API generados
+
+- **Problema:** la app y la API deben coincidir en cada campo, y un tipo escrito a mano se desactualiza sin avisar.
+- **En Flutter:** un generador como `openapi-generator` o `swagger_parser` crea clases y cliente Dart, con `build_runner` para la serialización.
+- **Aquí:** [`openapi-typescript`](https://openapi-ts.dev) crea solo tipos en [`api.generated.ts`](../../src/core/network/api.generated.ts), desde el [`openapi.json`](../../../trailquest-backend/openapi.json) del backend. No genera código que viaje en la app.
+- **Por qué:** en TypeScript los tipos desaparecen al compilar y el JSON ya es un objeto, así que no hace falta serialización. La contrapartida es que un tipo no comprueba nada en ejecución: las respuestas críticas se validan con Zod (H1-10).
+- **Uso:** `components['schemas']['Profile']` es el tipo del perfil.

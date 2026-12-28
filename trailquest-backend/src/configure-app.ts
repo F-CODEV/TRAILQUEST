@@ -5,6 +5,7 @@ import type { NextFunction, Request, Response } from 'express';
 import { sendProblem } from './common/errors/problem.filter.js';
 import { requestContext } from './common/http/request-context.js';
 import type { Env } from './config/env.js';
+import { serveDocs } from './contract/openapi.js';
 import { limitBodies } from './security/body-limits.js';
 
 /** Setup shared by `main.ts` and the HTTP tests. Initialises the application. */
@@ -20,6 +21,7 @@ export async function configureApp(app: NestExpressApplication): Promise<void> {
   app.use(requestContext);
   limitBodies(app, config);
   app.setGlobalPrefix('api/v1');
+  if (config.get('NODE_ENV', { infer: true }) !== 'production') serveDocs(app);
   await app.init();
 
   // Nest answers 404 and errors only under the prefix. Anything else would get

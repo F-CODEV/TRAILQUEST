@@ -1,0 +1,4 @@
+# Install scripts stay blocked unless a package really needs one.
+allowBuilds:
+  # Telemetry of swagger-ui-dist: it only reports the installation.
+  '@scarf/scarf': false

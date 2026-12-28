@@ -4,12 +4,15 @@ const localeSchema = z.enum(['es', 'en']);
 const unitsSchema = z.enum(['metric', 'imperial']);
 
 /** What `users/me` answers. */
-export const profileSchema = z.strictObject({
-  id: z.uuid(),
-  displayName: z.string(),
-  locale: localeSchema,
-  units: unitsSchema,
-});
+export const profileSchema = z
+  .strictObject({
+    id: z.uuid(),
+    displayName: z.string(),
+    locale: localeSchema,
+    units: unitsSchema,
+  })
+  // The name of the type in the contract and in the app.
+  .meta({ id: 'Profile' });
 
 export type Profile = z.infer<typeof profileSchema>;
 
@@ -32,6 +35,8 @@ export const updateProfileSchema = z
   })
   .refine((changes) => Object.keys(changes).length > 0, {
     error: 'At least one field is required',
-  });
+  })
+  // The contract cannot read the rule above: it is said again here.
+  .meta({ id: 'ProfileChanges', minProperties: 1 });
 
 export type ProfileChanges = z.infer<typeof updateProfileSchema>;

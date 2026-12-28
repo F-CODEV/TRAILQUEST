@@ -13,6 +13,26 @@
 
 El esquema Zod de `src/config/env.ts` es la única lista de variables. Una nueva se añade allí, en `.env.example` y en el README. El código la pide a `ConfigService<Env, true>`; el linter prohíbe `process.env`.
 
+## Contrato
+
+Cada ruta se describe con `@Endpoint` ([ADR-011](../decisiones/ADR-011-zod-openapi-contract.md)):
+
+```ts
+@Get()
+@Endpoint({
+  id: 'getOwnProfile',
+  summary: 'Read the profile of the signed-in user',
+  answers: profileSchema,
+  errors: { 404: 'PROFILE_NOT_FOUND' },
+})
+```
+
+- Se supone que la ruta pide token. Una ruta `@Public()` añade además `anonymous: true`; una prueba compara ambas cosas llamando sin token.
+- Una ruta que lee un cuerpo añade `...BODY_ERRORS`.
+- Los errores comunes (429, 500 y, con token, 401 y 503) ya están; aquí se listan los propios con su `code`.
+- Los esquemas de entrada y salida llevan `.meta({ id: 'Nombre' })`. Una regla que OpenAPI no puede leer (`refine`) se repite en `meta`.
+- Tras cambiar un esquema o una ruta: `pnpm contract:export` aquí y `pnpm contract:generate` en la app, y se versionan los dos archivos.
+
 ## Errores
 
 Toda respuesta de error es `application/problem+json` (RFC 9457) y la escribe un solo sitio, `sendProblem`:
@@ -66,6 +86,8 @@ this.logger.log('Request completed', { method, statusCode, durationMs });
 | `pnpm verify` | Tipos, lint, formato y pruebas, en paralelo |
 | `pnpm start:dev` | API con recarga |
 | `pnpm test:e2e` | Compila y prueba la API por HTTP y como proceso, contra Supabase local |
+| `pnpm contract:export` | Escribe `openapi.json` |
+| `pnpm contract:check` | Falla si `openapi.json` no está al día |
 | `pnpm supabase test db` | Pruebas pgTAP |
 | `pnpm run ci` | Todo lo anterior, como en GitHub; borra la base local |
 | `pnpm env:init` | Crea el archivo de entorno local desde el ejemplo |

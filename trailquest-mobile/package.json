@@ -36,6 +36,7 @@
     "eslint-config-prettier": "^10.2.0",
     "jest": "~30.5.2",
     "jest-expo": "~58.0.18",
+    "openapi-typescript": "^7.13.0",
     "prettier": "^3.10.3",
     "typescript": "~6.0.3",
     "typescript-eslint": "^8.77.0"
@@ -44,6 +45,8 @@
     "start": "expo start",
     "android": "expo run:android",
     "ios": "expo run:ios",
+    "contract:generate": "openapi-typescript ../trailquest-backend/openapi.json -o src/core/network/api.generated.ts",
+    "contract:check": "openapi-typescript ../trailquest-backend/openapi.json -o src/core/network/api.generated.ts --check",
     "env:init": "node ../scripts/env-init.mjs .",
     "typecheck": "tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
@@ -54,7 +57,7 @@
     "test:cov": "jest --coverage",
     "e2e": "maestro test .maestro",
     "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test",
-    "ci": "pnpm run verify",
+    "ci": "pnpm run verify && pnpm run contract:check",
     "e2e:build": "node scripts/e2e.mjs build",
     "e2e:ci": "node scripts/e2e.mjs run"
   },
