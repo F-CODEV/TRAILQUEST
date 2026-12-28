@@ -5,7 +5,7 @@
 - Las rutas de `src/app` solo conectan: importan una pantalla y le pasan parámetros.
 - Todo texto visible sale de `src/i18n`, con `useI18n()`. Las claves están tipadas; falta de traducción es error de compilación.
 - Todo color, espacio y tamaño sale de `src/theme`. No hay valores sueltos en los estilos.
-- ESLint rechaza colores literales y textos visibles fuera de `src/theme/colors.ts` y `src/i18n` ([reglas](../../eslint/no-loose-values.js)). Revisa JSX, las props de texto, las opciones de navegación, `Alert` y `ToastAndroid`. No ve un texto guardado antes en una variable ni en una propiedad que no esté en la lista: eso lo mira la revisión.
+- ESLint rechaza colores literales y textos visibles fuera de `src/theme/colors.ts` y `src/i18n` ([regla](../../eslint/no-loose-values.js)). Revisa JSX, las props de texto, las opciones de navegación, `Alert` y `ToastAndroid`. No ve un texto guardado antes en una variable ni en una propiedad que no esté en la lista: eso lo mira la revisión.
 - Lo que entra por red, SQLite, enlaces o ubicación se valida con Zod en `infrastructure`.
 - Los tipos de la API salen de `src/core/network/api.generated.ts`. No se edita a mano: se regenera con `pnpm contract:generate` cuando cambia `openapi.json` del backend.
 - Las variables `EXPO_PUBLIC_*` se leen solo en `core/config` y se validan al arrancar. Son públicas: van dentro de la app.

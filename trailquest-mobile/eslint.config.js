@@ -3,7 +3,7 @@ const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
 const tseslint = require('typescript-eslint');
 
-const noLooseValues = require('./eslint/no-loose-values');
+const local = require('./eslint/no-loose-values');
 
 /** Rejects imports, with the reason shown to whoever writes the code. */
 const forbidImports = (group, message) => ({
@@ -76,7 +76,8 @@ module.exports = defineConfig([
   {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/theme/colors.ts', 'src/i18n/**', '**/*.test.{ts,tsx}'],
-    rules: { 'no-restricted-syntax': ['error', ...noLooseValues] },
+    plugins: { local },
+    rules: { 'local/no-loose-values': 'error' },
   },
   {
     files: ['**/*.test.{ts,tsx}'],

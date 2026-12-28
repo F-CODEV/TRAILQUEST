@@ -25,7 +25,7 @@ async function looseValueLines(body) {
   assert.ok(!result.messages.some((message) => message.fatal), 'the sample must parse');
 
   const lines = result.messages
-    .filter((message) => message.ruleId === 'no-restricted-syntax')
+    .filter((message) => message.ruleId === 'local/no-loose-values')
     .map((message) => message.line);
   return [...new Set(lines)].sort((a, b) => a - b);
 }
@@ -63,6 +63,14 @@ test('rejects literal colors and visible text', async () => {
     "  const s = <View accessibilityValue={{ text: 'Halfway' }} />;",
     "  const u = { headerBackTitle: 'Back' };",
     "  ToastAndroid.show('Saved', 1);",
+    "  const v = <Text>{`${String(on)} ${on ? 'lap' : 'laps'}`}</Text>;",
+    "  const w = <View accessibilityLabel={`${String(on)} ${on ? 'on' : 'off'}`} />;",
+    "  const x = <Text>{'Lap ' + String(on) + '/' + String(on) + '/' + String(on)}</Text>;",
+    "  const y = <Text>{on ? (on ? (on ? (on ? (on ? 'Deep' : 1) : 2) : 3) : 4) : 5}</Text>;",
+    '  const z = <Text children="Hello" />;',
+    "  const aa = { 'aria-label': 'Close' };",
+    "  const bb = <Text>{'Stop' as const}</Text>;",
+    '  const cc = { color: `red` };',
   ];
 
   assert.deepEqual(
@@ -83,6 +91,9 @@ test('accepts tokens, translations and values that nobody reads', async () => {
     '  const e = <Text>{on ? `${t.pause} · ${t.pause}` : null}</Text>;',
     "  const f = { href: '/routes#add', tag: 'issue#123' };",
     "  Alert.alert(t.pause, '', [{ text: t.pause, style: 'cancel' }]);",
+    "  Alert.prompt(t.pause, t.pause, undefined, 'plain-text');",
+    '  const g = <Text>{on === false ? t.pause : `${t.pause}: ${String(on)}`}</Text>;',
+    "  const h = { borderColor: `${t.pause}dd`, flexDirection: on ? 'row' : 'column' };",
   ];
 
   assert.deepEqual(await looseValueLines(allowed), []);

@@ -1,75 +1,138 @@
 /**
- * Selectors for `no-restricted-syntax`: colors come from `src/theme` and visible
- * texts from `src/i18n`.
+ * Colors come from `src/theme` and visible texts from `src/i18n`. The rule starts
+ * at each written string and follows it to whatever receives it.
  */
-const COLOR = 'Colors come from the tokens in src/theme.';
-const TEXT = 'Visible texts come from src/i18n.';
-
-const HAS_LETTERS = '[value=/\\p{L}/u]';
-const COLOR_NAME = '/(^color|Color)$/';
-const NAMED_COLOR = '[value=/^(?!transparent$)[a-z]+$/i]';
-const TEXT_PROP =
-  '/^(accessibilityHint|accessibilityLabel|alt|aria-label|headerBackTitle|headerTitle|label|message|placeholder|subtitle|title)$/';
-const TEXT_OPTION =
-  '/^(headerBackTitle|headerTitle|tabBarAccessibilityLabel|tabBarLabel|title)$/';
-
-/** Expressions that pass one of their strings on to whoever holds them. */
-const WRAPPER =
-  ":matches(ConditionalExpression, LogicalExpression, BinaryExpression[operator='+'])";
-
-/** The paths from `parent` to its value, through up to three nested wrappers. */
-const paths = (parent) =>
-  [0, 1, 2, 3].map((depth) => [parent, ...Array(depth).fill(WRAPPER)].join(' > '));
-
-/** Every way of writing a string where `parent` expects a value. */
-const written = (parent, filter) =>
-  paths(parent).map((path) => `${path} > Literal${filter}`);
-
-const template = (parent) =>
-  paths(parent).map(
-    (path) => `${path} > TemplateLiteral > TemplateElement[value.raw=/\\p{L}/u]`,
-  );
-
-const CHILD = ':matches(JSXElement, JSXFragment) > JSXExpressionContainer';
-const PROP = `JSXAttribute[name.name=${TEXT_PROP}]`;
-
 // A color anywhere in a string, such as in `boxShadow`. `#` must start a word, so
 // that a fragment such as `/routes#add` is not taken for a color.
-const HEX = '/(^|[\\s,(])#([\\da-f]{3,4}|[\\da-f]{6}|[\\da-f]{8})(?![\\w-])/i';
-const COLOR_FUNCTION = '/\\b(rgb|hsl|hwb)a?\\(/i';
+const HEX = /(^|[\s,(])#([\da-f]{3,4}|[\da-f]{6}|[\da-f]{8})(?![\w-])/i;
+const COLOR_FUNCTION = /\b(rgb|hsl|hwb)a?\(/i;
+const COLOR_NAME = /(^color|Color)$/;
+const NAMED_COLOR = /^(?!transparent$)[a-z]+$/i;
+const LETTERS = /\p{L}/u;
 
-const colors = [
-  `Literal[value=${HEX}]`,
-  `Literal[value=${COLOR_FUNCTION}]`,
-  `TemplateElement[value.raw=${HEX}]`,
-  `TemplateElement[value.raw=${COLOR_FUNCTION}]`,
-  ...written(`Property[key.name=${COLOR_NAME}]`, NAMED_COLOR),
-  ...written(`JSXAttribute[name.name=${COLOR_NAME}]`, NAMED_COLOR),
-  ...written(
-    `JSXAttribute[name.name=${COLOR_NAME}] > JSXExpressionContainer`,
-    NAMED_COLOR,
-  ),
-];
+const TEXT_PROPS = new Set([
+  'accessibilityHint',
+  'accessibilityLabel',
+  'alt',
+  'aria-label',
+  'children',
+  'headerBackTitle',
+  'headerTitle',
+  'label',
+  'message',
+  'placeholder',
+  'subtitle',
+  'title',
+]);
+const TEXT_OPTIONS = new Set([
+  'aria-label',
+  'headerBackTitle',
+  'headerTitle',
+  'tabBarAccessibilityLabel',
+  'tabBarLabel',
+  'title',
+]);
+/** Native dialogs whose first arguments are read by the user. */
+const DIALOGS = new Map([
+  ['Alert', 2],
+  ['ToastAndroid', 1],
+]);
 
-const texts = [
-  `JSXText${HAS_LETTERS}`,
-  ...written(CHILD, HAS_LETTERS),
-  ...template(CHILD),
-  `${PROP} > Literal${HAS_LETTERS}`,
-  ...written(`${PROP} > JSXExpressionContainer`, HAS_LETTERS),
-  ...template(`${PROP} > JSXExpressionContainer`),
-  ...written(`Property[key.name=${TEXT_OPTION}]`, HAS_LETTERS),
-  ...template(`Property[key.name=${TEXT_OPTION}]`),
-  ...[
-    // Title and message, the text of each button, and Android's toasts.
-    "CallExpression[callee.object.name='Alert']",
-    "CallExpression[callee.object.name='Alert'] Property[key.name='text']",
-    "CallExpression[callee.object.name='ToastAndroid']",
-    "JSXAttribute[name.name='accessibilityValue'] Property[key.name='text']",
-  ].flatMap((place) => [...written(place, HAS_LETTERS), ...template(place)]),
-];
+/** Whether the value of `child` becomes, or is part of, the value of `parent`. */
+function passesOn(parent, child) {
+  switch (parent.type) {
+    case 'ConditionalExpression':
+      return parent.test !== child;
+    case 'BinaryExpression':
+      return parent.operator === '+';
+    case 'LogicalExpression':
+    case 'TemplateLiteral':
+    case 'TSAsExpression':
+    case 'TSSatisfiesExpression':
+    case 'JSXExpressionContainer':
+      return true;
+    default:
+      return false;
+  }
+}
 
-module.exports = [
-  ...colors.map((selector) => ({ selector, message: COLOR })),
-  ...texts.map((selector) => ({ selector, message: TEXT })),
-];
+const dialogName = (call) => call.callee.object?.name;
+
+/** Whether `node` is inside a dialog call or an `accessibilityValue`. */
+function labelsAControl(node) {
+  for (let current = node; current; current = current.parent) {
+    if (current.type === 'CallExpression' && DIALOGS.has(dialogName(current)))
+      return true;
+    if (current.type === 'JSXAttribute')
+      return current.name.name === 'accessibilityValue';
+  }
+  return false;
+}
+
+/** What receives the string: `name` of a prop or property, and whether it is read. */
+function destination(node) {
+  let value = node;
+  while (passesOn(value.parent, value)) value = value.parent;
+  const { parent } = value;
+
+  switch (parent.type) {
+    case 'JSXElement':
+    case 'JSXFragment':
+      return { isText: true };
+    case 'JSXAttribute':
+      return { name: parent.name.name, isText: TEXT_PROPS.has(parent.name.name) };
+    case 'Property': {
+      if (parent.value !== value || parent.computed) return { isText: false };
+      const name = parent.key.name ?? parent.key.value;
+      const isText =
+        TEXT_OPTIONS.has(name) || (name === 'text' && labelsAControl(parent));
+      return { name, isText };
+    }
+    case 'CallExpression': {
+      const read = DIALOGS.get(dialogName(parent)) ?? 0;
+      return { isText: parent.arguments.indexOf(value) < read };
+    }
+    default:
+      return { isText: false };
+  }
+}
+
+const rule = {
+  meta: {
+    type: 'problem',
+    schema: [],
+    messages: {
+      color: 'Colors come from the tokens in src/theme.',
+      text: 'Visible texts come from src/i18n.',
+    },
+  },
+  create(context) {
+    /** `whole` is false for the pieces of a template that has data in between. */
+    const check = (node, string, whole) => {
+      if (HEX.test(string) || COLOR_FUNCTION.test(string)) {
+        context.report({ node, messageId: 'color' });
+        return;
+      }
+      const { name, isText } = destination(node);
+      if (whole && COLOR_NAME.test(name ?? '') && NAMED_COLOR.test(string)) {
+        context.report({ node, messageId: 'color' });
+      } else if (isText && LETTERS.test(string)) {
+        context.report({ node, messageId: 'text' });
+      }
+    };
+
+    return {
+      Literal(node) {
+        if (typeof node.value === 'string') check(node, node.value, true);
+      },
+      TemplateElement(node) {
+        check(node, node.value.raw, node.parent.expressions.length === 0);
+      },
+      JSXText(node) {
+        check(node, node.value, true);
+      },
+    };
+  },
+};
+
+module.exports = { rules: { 'no-loose-values': rule } };
