@@ -7,6 +7,7 @@ import { ValidationFailedException } from './common/errors/validation-failed.exc
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { SecurityModule } from './security/security.module.js';
 
 @Module({
   imports: [
@@ -17,6 +18,8 @@ import { UsersModule } from './modules/users/users.module.js';
       skipProcessEnv: true,
     }),
     AuthModule,
+    // After AuthModule: its guard needs the user that the other one finds.
+    SecurityModule,
     HealthModule,
     UsersModule,
   ],
