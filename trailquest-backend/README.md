@@ -27,12 +27,19 @@ Queries go through `Database.asUser(claims, work)`, which runs them in a transac
 
 The API reads the environment (and the local environment file) once, validates it and refuses to start if a variable is missing or wrong, naming it without printing its value.
 
-| Variable       | Value                                  | Required          |
-| -------------- | -------------------------------------- | ----------------- |
-| `NODE_ENV`     | `development`, `test` or `production`  | yes               |
-| `PORT`         | 1 to 65535                             | no, 3000 if unset |
-| `DATABASE_URL` | `postgresql://` connection string      | yes               |
-| `SUPABASE_URL` | `https://` address of the Supabase API | yes               |
+| Variable                       | Value                                                 | Required             |
+| ------------------------------ | ----------------------------------------------------- | -------------------- |
+| `NODE_ENV`                     | `development`, `test` or `production`                 | yes                  |
+| `PORT`                         | 1 to 65535                                            | no, 3000 if unset    |
+| `DATABASE_URL`                 | `postgresql://` connection string                     | yes                  |
+| `SUPABASE_URL`                 | `https://` address of the Supabase API                | yes                  |
+| `RATE_LIMIT_WINDOW_SECONDS`    | 1 to 3600                                             | no, 60 if unset      |
+| `RATE_LIMIT_PER_USER`          | Requests per window of a signed-in user               | no, 300 if unset     |
+| `RATE_LIMIT_PER_IP`            | Requests per window of an address without a user      | no, 120 if unset     |
+| `RATE_LIMIT_IP_CEILING`        | Requests per window of an address, all of them        | no, 1200 if unset    |
+| `BODY_LIMIT_BYTES`             | 1024 to 10485760                                      | no, 102400 if unset  |
+| `POINT_BATCH_BODY_LIMIT_BYTES` | 1024 to 10485760, for batches of points               | no, 1048576 if unset |
+| `TRUST_PROXY`                  | Proxy hops (0 to 10), or their addresses and networks | no, 0 if unset       |
 
 `SUPABASE_URL` may use `http://` for `localhost`, `127.0.0.1` or `[::1]` only: it is where the keys that verify tokens come from.
 
@@ -48,6 +55,8 @@ Every route lives under `/api/v1` and needs `Authorization: Bearer <access token
 | `GET /api/v1/health/ready` | 200 when the database answers a query; 503 if not, and while shutting down                 |
 | `GET /api/v1/users/me`     | The caller's `id`, `displayName`, `locale` (`es`, `en`) and `units` (`metric`, `imperial`) |
 | `PATCH /api/v1/users/me`   | Changes any of the last three and answers the profile                                      |
+
+A caller out of requests gets 429 (`TOO_MANY_REQUESTS`) with `Retry-After` in seconds; a body over its limit gets 413 (`PAYLOAD_TOO_LARGE`). Every answer carries security headers. CORS is off: the native app does not need it. Behind a proxy, set `TRUST_PROXY`, or every caller shares the proxy's limits.
 
 Errors are `application/problem+json` with a stable `code` and the `requestId`, which is also in the `x-request-id` header and in every log line of that request.
 
@@ -71,6 +80,7 @@ One JSON object per line. Only allowed fields are written ([`log-entry.ts`](src/
 ```text
 src/config/                         Environment schema
 src/auth/                           Global guard: verification of Supabase tokens
+src/security/                       Rate limits (@nestjs/throttler) and body sizes
 src/common/                         Errors, logs and request context
 src/database/                       Connection, Drizzle schema, queries as a user
 src/health/                         Liveness and readiness

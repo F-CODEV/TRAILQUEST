@@ -7,6 +7,13 @@ const complete = {
   PORT: '4000',
   DATABASE_URL: 'postgresql://postgres:postgres@127.0.0.1:54322/postgres',
   SUPABASE_URL: 'http://127.0.0.1:54321',
+  RATE_LIMIT_WINDOW_SECONDS: '30',
+  RATE_LIMIT_PER_USER: '200',
+  RATE_LIMIT_PER_IP: '50',
+  RATE_LIMIT_IP_CEILING: '500',
+  BODY_LIMIT_BYTES: '2048',
+  POINT_BATCH_BODY_LIMIT_BYTES: '4096',
+  TRUST_PROXY: '1',
 };
 
 function failureOf(env: Record<string, unknown>): string {
@@ -20,7 +27,17 @@ function failureOf(env: Record<string, unknown>): string {
 
 describe('validateEnv', () => {
   it('returns typed values for a complete configuration', () => {
-    expect(validateEnv(complete)).toEqual({ ...complete, PORT: 4000 });
+    expect(validateEnv(complete)).toEqual({
+      ...complete,
+      PORT: 4000,
+      RATE_LIMIT_WINDOW_SECONDS: 30,
+      RATE_LIMIT_PER_USER: 200,
+      RATE_LIMIT_PER_IP: 50,
+      RATE_LIMIT_IP_CEILING: 500,
+      BODY_LIMIT_BYTES: 2048,
+      POINT_BATCH_BODY_LIMIT_BYTES: 4096,
+      TRUST_PROXY: 1,
+    });
   });
 
   it.each([
@@ -36,6 +53,32 @@ describe('validateEnv', () => {
   it('listens on port 3000 when none is given', () => {
     const { PORT: _port, ...env } = complete;
     expect(validateEnv(env).PORT).toBe(3000);
+  });
+
+  it('limits requests and bodies, and trusts no proxy, when nothing is said', () => {
+    const { NODE_ENV, DATABASE_URL, SUPABASE_URL } = complete;
+    const env = validateEnv({ NODE_ENV, DATABASE_URL, SUPABASE_URL });
+
+    expect(env).toMatchObject({
+      RATE_LIMIT_WINDOW_SECONDS: 60,
+      RATE_LIMIT_PER_USER: 300,
+      RATE_LIMIT_PER_IP: 120,
+      RATE_LIMIT_IP_CEILING: 1200,
+      BODY_LIMIT_BYTES: 102_400,
+      POINT_BATCH_BODY_LIMIT_BYTES: 1_048_576,
+      TRUST_PROXY: 0,
+    });
+  });
+
+  it.each([
+    ['0', 0],
+    ['10', 10],
+    ['loopback', ['loopback']],
+    ['10.0.0.0/8, fd00::/8,192.0.2.7', ['10.0.0.0/8', 'fd00::/8', '192.0.2.7']],
+  ])('reads %j as the proxies to trust', (value, expected) => {
+    const env = validateEnv({ ...complete, TRUST_PROXY: value });
+
+    expect(env.TRUST_PROXY).toEqual(expected);
   });
 
   it('drops variables it does not know', () => {
@@ -62,6 +105,15 @@ describe('validateEnv', () => {
     ['DATABASE_URL', 'postgresql:hunter2-7f3a'],
     ['SUPABASE_URL', 'not-a-url-7f3a'],
     ['SUPABASE_URL', 'http://7f3a.supabase.co'],
+    ['RATE_LIMIT_WINDOW_SECONDS', '7200'],
+    ['RATE_LIMIT_PER_USER', 'many-7f3a'],
+    ['RATE_LIMIT_PER_IP', '0'],
+    ['RATE_LIMIT_IP_CEILING', '0'],
+    ['BODY_LIMIT_BYTES', '10'],
+    ['POINT_BATCH_BODY_LIMIT_BYTES', '1mb'],
+    ['TRUST_PROXY', 'true'],
+    ['TRUST_PROXY', '11'],
+    ['TRUST_PROXY', 'proxy-7f3a.internal'],
   ])('names %s without showing its value %j', (name, value) => {
     const message = failureOf({ ...complete, [name]: value });
     expect(message).toBe(`Invalid configuration: ${name} is invalid`);

@@ -1,6 +1,7 @@
 import { Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { NestFactory } from '@nestjs/core';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { AppModule } from './app.module.js';
 import { JsonLogger } from './common/logging/json-logger.js';
 import type { Env } from './config/env.js';
@@ -16,7 +17,7 @@ process.on('uncaughtException', (error) => {
 
 // Before `create`, so that the boot is logged in the same format.
 Logger.overrideLogger(logger);
-const app = await NestFactory.create(AppModule);
+const app = await NestFactory.create<NestExpressApplication>(AppModule);
 await configureApp(app);
 app.enableShutdownHooks();
 

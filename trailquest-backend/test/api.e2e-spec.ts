@@ -8,6 +8,7 @@ import {
   Post,
 } from '@nestjs/common';
 import { Public } from '@nestjs/authentication';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -94,8 +95,9 @@ describe('API', () => {
     })
       .setLogger(new JsonLogger((line) => lines.push(line)))
       .compile();
-    app = module.createNestApplication();
-    await configureApp(app);
+    const api = module.createNestApplication<NestExpressApplication>();
+    await configureApp(api);
+    app = api;
   });
 
   afterAll(async () => {

@@ -28,6 +28,71 @@ El guard de [`@nestjs/authentication`](https://docs.nestjs.com/security/authenti
 
 Un token sigue valiendo hasta que vence aunque la sesión se revoque o la cuenta se borre. Sin perfil, `users/me` responde 404.
 
+## Límites contra el abuso
+
+### Solicitudes por ventana
+
+Las cuenta [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md), con dos guards globales: uno antes de verificar el token y otro después.
+
+```mermaid
+flowchart TB
+  req[Solicitud] --> tope{¿Queda cupo en el tope de la IP?}
+  tope -- no --> r429[429 con Retry-After]
+  tope -- sí --> token{¿Token?}
+  token -- rechazado --> r401[401]
+  token -- aceptado --> usuario{¿Queda cupo del usuario?}
+  token -- "ruta pública" --> ip{¿Queda cupo de la IP sin usuario?}
+  usuario -- no --> r429
+  ip -- no --> r429
+  usuario -- sí --> handler[Controlador]
+  ip -- sí --> handler
+```
+
+| Límite | Variable | Por defecto |
+|---|---|---|
+| Duración de la ventana, en segundos | `RATE_LIMIT_WINDOW_SECONDS` | 60 |
+| Solicitudes por usuario autenticado | `RATE_LIMIT_PER_USER` | 300 |
+| Solicitudes por IP sin usuario | `RATE_LIMIT_PER_IP` | 120 |
+| Tope por IP, contando todas las solicitudes | `RATE_LIMIT_IP_CEILING` | 1200 |
+
+- **Por qué dos guards.** El de autenticación responde 401 sin dejar correr a los siguientes, así que un límite puesto después no contaría los tokens rechazados. [`AddressCeilingGuard`](../../src/security/address-ceiling.guard.ts) corre antes y los cuenta; el `ThrottlerGuard` corre después, cuando ya sabe quién es el usuario. Los guards globales corren en el orden de sus módulos.
+- Una solicitud autenticada gasta el cupo de su usuario y no el de las solicitudes sin usuario: en redes móviles muchas personas comparten dirección. Sí cuenta para el tope de la IP, que por eso es mucho más alto.
+- El cupo es por persona o dirección, sumando todas las rutas. Sin [`generateKey`](../../src/security/throttler-options.ts), el paquete contaría cada ruta por separado.
+- Una dirección IPv6 se cuenta por su `/64`, que es lo que recibe un solo cliente.
+- Cada solicitud cuenta durante una ventana. Al pasar el límite, se bloquea una ventana entera y `Retry-After` dice los segundos que faltan. La app lo usará para reintentar.
+- Las respuestas llevan `X-RateLimit-Limit`, `X-RateLimit-Remaining` y `X-RateLimit-Reset`.
+- Las rutas de salud también cuentan: el valor por defecto deja margen para las consultas de la plataforma.
+- Los guards corren después de leer el cuerpo. Una solicitud rechazada por el límite ya se leyó, hasta el tamaño máximo de abajo, y las que fallan antes (cuerpo grande o ilegible, ruta desconocida) no se cuentan.
+- Los contadores viven en la memoria del proceso: se pierden al reiniciar y cada instancia lleva los suyos. Con más de una hará falta un almacén compartido, como el de Redis para `@nestjs/throttler`.
+
+### IP de quien llama
+
+La cabecera `X-Forwarded-For` la puede escribir cualquiera, así que por defecto se ignora. `TRUST_PROXY` dice en qué proxies confiar: cuántos hay delante de la API (`1`) o sus direcciones (`loopback`, `10.0.0.0/8`), separadas por comas. No existe la opción de confiar en todos.
+
+**En producción hay que configurarla.** Detrás de un proxy y con `0`, todas las solicitudes llegan con la IP del proxy: las anónimas comparten un solo cupo y todas juntas, un solo tope. Un número de saltos mayor que el real permite falsear la IP.
+
+### Tamaño del cuerpo
+
+| Cuerpo | Variable | Por defecto |
+|---|---|---|
+| Cualquier solicitud | `BODY_LIMIT_BYTES` | 100 KiB |
+| `POST /api/v1/activities/:id/points/batch` | `POINT_BATCH_BODY_LIMIT_BYTES` | 1 MiB |
+
+Al pasarse se responde 413. El límite se aplica al cuerpo ya descomprimido.
+
+## Cabeceras y CORS
+
+`app.useSecurityHeaders()` de Nest pone en toda respuesta las mismas cabeceras que helmet (CSP, HSTS, `nosniff`, `X-Frame-Options`, `Referrer-Policy` y `Cross-Origin-Resource-Policy`, entre otras) y quita `X-Powered-By`.
+
+CORS no se activa: la app nativa no lo necesita, y así el navegador no deja que una página de otro origen lea las respuestas. Si alguna vez hay un cliente web, se permitirán solo sus orígenes.
+
+## Pruebas de los límites
+
+| Qué se comprueba | Prueba |
+|---|---|
+| Límite por usuario y por IP, tope, token rechazado, IPv6, `Retry-After` y proxy de confianza | [`rate-limit.e2e-spec.ts`](../../test/rate-limit.e2e-spec.ts) |
+| Cuerpo demasiado grande, límite de los lotes, cabeceras y CORS | [`security.e2e-spec.ts`](../../test/security.e2e-spec.ts) |
+
 ## Amenazas principales
 
 | Amenaza | OWASP 2025 | Defensa | Paso |

@@ -1,12 +1,24 @@
-import { type INestApplication, NotFoundException } from '@nestjs/common';
+import { NotFoundException } from '@nestjs/common';
+import { ConfigService } from '@nestjs/config';
+import type { NestExpressApplication } from '@nestjs/platform-express';
 import type { NextFunction, Request, Response } from 'express';
 import { sendProblem } from './common/errors/problem.filter.js';
 import { requestContext } from './common/http/request-context.js';
+import type { Env } from './config/env.js';
+import { limitBodies } from './security/body-limits.js';
 
 /** Setup shared by `main.ts` and the HTTP tests. Initialises the application. */
-export async function configureApp(app: INestApplication): Promise<void> {
+export async function configureApp(app: NestExpressApplication): Promise<void> {
+  const config = app.get<ConfigService<Env, true>>(ConfigService);
+  // First, so that every response carries them. No call enables CORS: the
+  // native app does not need it, so no web page may read an answer.
+  app.useSecurityHeaders();
+  // The caller's address is read from a forwarded header only when it was
+  // written by one of these.
+  app.set('trust proxy', config.get('TRUST_PROXY', { infer: true }));
   // Registered before the body parser, so that its errors have a request ID.
   app.use(requestContext);
+  limitBodies(app, config);
   app.setGlobalPrefix('api/v1');
   await app.init();
 
