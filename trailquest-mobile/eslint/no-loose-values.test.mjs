@@ -57,6 +57,12 @@ test('rejects literal colors and visible text', async () => {
     '  Alert.alert(`Lap ${String(on)}`);',
     "  const q = { boxShadow: '0 4px 12px rgba(0, 0, 0, 0.25)' };",
     "  const r = { boxShadow: '0 0 4px #000' };",
+    "  Alert.alert(String(on), '', [{ text: 'Stop' }]);",
+    "  Alert.alert(String(on), '', [{ text: on ? 'Stop' : 'Continue' }]);",
+    "  Alert.alert(String(on), '', [{ text: `Discard ${String(on)} laps` }]);",
+    "  const s = <View accessibilityValue={{ text: 'Halfway' }} />;",
+    "  const u = { headerBackTitle: 'Back' };",
+    "  ToastAndroid.show('Saved', 1);",
   ];
 
   assert.deepEqual(
@@ -76,6 +82,7 @@ test('accepts tokens, translations and values that nobody reads', async () => {
     "  const d = <View>{t.pause === 'x' && <Text>{t.pause}</Text>}</View>;",
     '  const e = <Text>{on ? `${t.pause} · ${t.pause}` : null}</Text>;',
     "  const f = { href: '/routes#add', tag: 'issue#123' };",
+    "  Alert.alert(t.pause, '', [{ text: t.pause, style: 'cancel' }]);",
   ];
 
   assert.deepEqual(await looseValueLines(allowed), []);

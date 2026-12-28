@@ -9,8 +9,9 @@ const HAS_LETTERS = '[value=/\\p{L}/u]';
 const COLOR_NAME = '/(^color|Color)$/';
 const NAMED_COLOR = '[value=/^(?!transparent$)[a-z]+$/i]';
 const TEXT_PROP =
-  '/^(accessibilityHint|accessibilityLabel|alt|aria-label|headerTitle|label|message|placeholder|subtitle|title)$/';
-const TEXT_OPTION = '/^(headerTitle|tabBarAccessibilityLabel|tabBarLabel|title)$/';
+  '/^(accessibilityHint|accessibilityLabel|alt|aria-label|headerBackTitle|headerTitle|label|message|placeholder|subtitle|title)$/';
+const TEXT_OPTION =
+  '/^(headerBackTitle|headerTitle|tabBarAccessibilityLabel|tabBarLabel|title)$/';
 
 /** Expressions that pass one of their strings on to whoever holds them. */
 const WRAPPER =
@@ -59,9 +60,13 @@ const texts = [
   ...template(`${PROP} > JSXExpressionContainer`),
   ...written(`Property[key.name=${TEXT_OPTION}]`, HAS_LETTERS),
   ...template(`Property[key.name=${TEXT_OPTION}]`),
-  ...written(`CallExpression[callee.object.name='Alert']`, HAS_LETTERS),
-  ...template(`CallExpression[callee.object.name='Alert']`),
-  `CallExpression[callee.object.name='Alert'] Property[key.name='text'] > Literal${HAS_LETTERS}`,
+  ...[
+    // Title and message, the text of each button, and Android's toasts.
+    "CallExpression[callee.object.name='Alert']",
+    "CallExpression[callee.object.name='Alert'] Property[key.name='text']",
+    "CallExpression[callee.object.name='ToastAndroid']",
+    "JSXAttribute[name.name='accessibilityValue'] Property[key.name='text']",
+  ].flatMap((place) => [...written(place, HAS_LETTERS), ...template(place)]),
 ];
 
 module.exports = [
