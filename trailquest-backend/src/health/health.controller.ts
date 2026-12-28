@@ -1,7 +1,10 @@
 import { Controller, Get } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 import { HealthCheck, HealthCheckService } from '@nestjs/terminus';
 import { DatabaseHealthIndicator } from './database.health-indicator.js';
 
+// The platform asks without a token.
+@Public()
 @Controller('health')
 export class HealthController {
   constructor(

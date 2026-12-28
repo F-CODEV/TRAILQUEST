@@ -5,7 +5,15 @@ const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']),
   PORT: z.coerce.number().int().min(1).max(65535).default(3000),
   DATABASE_URL: z.url({ protocol: /^postgres(ql)?$/, hostname: /./ }),
-  SUPABASE_URL: z.url({ protocol: /^https?$/, hostname: /./ }),
+  // Whoever serves the signing keys decides which tokens verify: plain HTTP is
+  // accepted from this machine only.
+  SUPABASE_URL: z.union([
+    z.url({ protocol: /^https$/, hostname: /./ }),
+    z.url({
+      protocol: /^http$/,
+      hostname: /^(localhost|127\.0\.0\.1|\[::1\])$/,
+    }),
+  ]),
 });
 
 export type Env = z.infer<typeof envSchema>;

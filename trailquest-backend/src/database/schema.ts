@@ -10,4 +10,7 @@ export const profiles = pgTable('profiles', {
   locale: text({ enum: ['es', 'en'] })
     .notNull()
     .default('es'),
+  units: text({ enum: ['metric', 'imperial'] })
+    .notNull()
+    .default('metric'),
 });

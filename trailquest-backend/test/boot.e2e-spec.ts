@@ -85,10 +85,17 @@ describe('Boot and shutdown', () => {
 
   it('stops being ready and then closes in order on SIGTERM', async () => {
     const port = await freePort();
-    const api = start({ ...complete, PORT: String(port) });
+    const api = start({
+      ...complete,
+      NODE_ENV: 'production',
+      PORT: String(port),
+    });
     const url = `http://127.0.0.1:${port}/api/v1/health`;
     try {
       await vi.waitFor(() => fetch(url), { timeout: 10_000, interval: 100 });
+      // The built API has the guard too.
+      const me = await fetch(`http://127.0.0.1:${port}/api/v1/users/me`);
+      expect(me.status).toBe(401);
 
       api.child.kill('SIGTERM');
       await vi.waitFor(() => {

@@ -23,6 +23,16 @@ describe('validateEnv', () => {
     expect(validateEnv(complete)).toEqual({ ...complete, PORT: 4000 });
   });
 
+  it.each([
+    'https://project.supabase.co',
+    'http://localhost:54321',
+    'http://[::1]:54321',
+  ])('accepts %s as the Supabase address', (url) => {
+    expect(validateEnv({ ...complete, SUPABASE_URL: url }).SUPABASE_URL).toBe(
+      url,
+    );
+  });
+
   it('listens on port 3000 when none is given', () => {
     const { PORT: _port, ...env } = complete;
     expect(validateEnv(env).PORT).toBe(3000);
@@ -51,6 +61,7 @@ describe('validateEnv', () => {
     ['DATABASE_URL', 'mysql://root:hunter2-7f3a@db.internal/app'],
     ['DATABASE_URL', 'postgresql:hunter2-7f3a'],
     ['SUPABASE_URL', 'not-a-url-7f3a'],
+    ['SUPABASE_URL', 'http://7f3a.supabase.co'],
   ])('names %s without showing its value %j', (name, value) => {
     const message = failureOf({ ...complete, [name]: value });
     expect(message).toBe(`Invalid configuration: ${name} is invalid`);

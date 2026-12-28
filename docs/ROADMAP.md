@@ -26,7 +26,7 @@ El flujo avanza en orden, un paso a la vez. Se detiene en los pasos marcados `t�
 
 - [x] **H1-01** · Configuración tipada, errores, logs sin datos sensibles y health · backend · PRD 8.1, 8.2 · sonnet · requiere H0-07
 - [x] **H1-02** · Supabase local, PostGIS, Drizzle, perfiles y RLS · backend · PRD 8.3, 8.4 · sonnet · requiere H1-01
-- [ ] **H1-03** · Validación del token de Supabase y perfil propio · backend · PRD 9.2 · sonnet · requiere H1-02
+- [x] **H1-03** · Validación del token de Supabase y perfil propio · backend · PRD 9.2 · sonnet · requiere H1-02
 - [ ] **H1-04** · Rate limiting, cabeceras de seguridad y CORS · backend · PRD 9.2 · sonnet · requiere H1-03
 - [ ] **H1-05** · Contrato OpenAPI y cliente tipado generado · ambos · PRD 8.5 · sonnet · requiere H1-03
 - [ ] **H1-06** · Tokens de diseño, tema claro y oscuro, español e inglés · mobile · PRD 3 · sonnet · requiere H0-05

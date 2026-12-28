@@ -38,21 +38,35 @@ Si la respuesta de un lote se pierde, la app lo reenvía con la misma clave y re
 
 ```mermaid
 sequenceDiagram
+  autonumber
   participant App
-  participant Guard as Guard de autenticación
+  participant Guard as Guard global (SupabaseAuth)
+  participant Keys as SupabaseKeys (caché)
   participant JWKS as Supabase JWKS
   participant Repo as Repositorio
   participant DB as Postgres
 
   App->>Guard: Authorization: Bearer token
-  alt Clave no conocida
-    Guard->>JWKS: descarga las claves públicas
-    JWKS-->>Guard: claves (en caché 10 min como máximo)
+  Guard->>Guard: forma y algoritmo (ES256 o RS256)
+  Guard->>Keys: clave del kid
+  opt Caché con 9 min, o kid desconocido y 30 s desde la última descarga
+    Keys->>JWKS: GET /auth/v1/.well-known/jwks.json
+    JWKS-->>Keys: claves públicas
   end
-  Guard->>Guard: firma, emisor, audiencia y expiración
-  Guard->>Repo: usuario del token
-  Repo->>DB: transacción con el rol authenticated y los claims del usuario
-  DB-->>Repo: solo las filas que permite RLS
+  alt Sin claves de menos de 10 min
+    Keys-->>App: 503 SERVICE_UNAVAILABLE
+  else
+    Keys-->>Guard: clave pública, o ninguna
+    Guard->>Guard: firma, emisor, audiencia, expiración y sub
+    alt Algo falla
+      Guard-->>App: 401 UNAUTHORIZED + WWW-Authenticate
+    else
+      Guard->>Repo: claims del usuario, sin user_metadata
+      Repo->>DB: transacción con el rol authenticated y esos claims
+      DB-->>Repo: solo las filas que permite RLS
+      Repo-->>App: 200, o 404 PROFILE_NOT_FOUND
+    end
+  end
 ```
 
-El repositorio filtra por propietario y, además, la conexión actúa como ese usuario. Si una consulta olvida el filtro, RLS devuelve cero filas.
+El repositorio filtra por propietario y, además, la conexión actúa como ese usuario. Si una consulta olvida el filtro, RLS devuelve cero filas. Una ruta marcada con `@Public()` no pasa por nada de esto.
