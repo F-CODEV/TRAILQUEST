@@ -7,6 +7,7 @@ import { ValidationFailedException } from './common/errors/validation-failed.exc
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
 import { UsersModule } from './modules/users/users.module.js';
+import { AddressCeilingModule } from './security/address-ceiling.module.js';
 import { SecurityModule } from './security/security.module.js';
 
 @Module({
@@ -17,6 +18,8 @@ import { SecurityModule } from './security/security.module.js';
       // Only validated values are served: nothing falls back to the raw ones.
       skipProcessEnv: true,
     }),
+    // Before AuthModule: it counts the requests with a refused token too.
+    AddressCeilingModule,
     AuthModule,
     // After AuthModule: its guard needs the user that the other one finds.
     SecurityModule,

@@ -51,10 +51,10 @@ Un módulo usa a otro por su servicio público o por eventos, nunca por sus tabl
 flowchart LR
   req[Solicitud] --> headers[Cabeceras de seguridad]
   headers --> ctx[requestContext: identificador y log final]
-  ctx --> ip[Límite por IP]
-  ip --> body[Lector del cuerpo, con tamaño máximo]
-  body --> guard[Guard: token, salvo rutas públicas]
-  guard --> user[Guard: límite por usuario]
+  ctx --> body[Lector del cuerpo, con tamaño máximo]
+  body --> ip[Guard: tope por IP]
+  ip --> guard[Guard: token, salvo rutas públicas]
+  guard --> user[Guard: límite por usuario o IP]
   user --> pipe[Pipe: esquema Zod]
   pipe --> handler[Controlador]
   handler --> res[Respuesta]
@@ -67,7 +67,7 @@ flowchart LR
   ctx -. ruta desconocida .-> problem
 ```
 
-`src/configure-app.ts` monta lo que no puede declararse en un módulo (cabeceras de seguridad, proxy de confianza, identificador de solicitud, límite por IP, tamaño del cuerpo, el prefijo `/api/v1` y la respuesta para rutas fuera del prefijo) y lo usan `main.ts` y las pruebas. El filtro y el pipe globales se declaran en `AppModule`; el guard del token, en `src/auth/`, y el del límite por usuario, en `src/security/` ([seguridad](seguridad.md#límites-contra-el-abuso)).
+`src/configure-app.ts` monta lo que no puede declararse en un módulo (cabeceras de seguridad, proxy de confianza, identificador de solicitud, tamaño del cuerpo, el prefijo `/api/v1` y la respuesta para rutas fuera del prefijo) y lo usan `main.ts` y las pruebas. El filtro y el pipe globales se declaran en `AppModule`; el guard del token, en `src/auth/`, y los de los límites, en `src/security/` ([seguridad](seguridad.md#límites-contra-el-abuso)).
 
 ## Acceso a la base
 

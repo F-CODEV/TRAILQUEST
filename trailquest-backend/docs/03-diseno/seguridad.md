@@ -32,16 +32,20 @@ Un token sigue valiendo hasta que vence aunque la sesión se revoque o la cuenta
 
 ### Solicitudes por ventana
 
+Las cuenta [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md), con dos guards globales: uno antes de verificar el token y otro después.
+
 ```mermaid
 flowchart TB
-  req[Solicitud] --> ip{¿Queda cupo para la IP?}
-  ip -- no --> r429[429 con Retry-After]
-  ip -- "sí, se descuenta" --> token{¿Token aceptado?}
-  token -- "ruta pública o token rechazado" --> porip[Cuenta para la IP]
-  token -- sí --> devolver[Se devuelve el cupo a la IP]
-  devolver --> usuario{¿Queda cupo para el usuario?}
+  req[Solicitud] --> tope{¿Queda cupo en el tope de la IP?}
+  tope -- no --> r429[429 con Retry-After]
+  tope -- sí --> token{¿Token?}
+  token -- rechazado --> r401[401]
+  token -- aceptado --> usuario{¿Queda cupo del usuario?}
+  token -- "ruta pública" --> ip{¿Queda cupo de la IP sin usuario?}
   usuario -- no --> r429
+  ip -- no --> r429
   usuario -- sí --> handler[Controlador]
+  ip -- sí --> handler
 ```
 
 | Límite | Variable | Por defecto |
@@ -49,22 +53,23 @@ flowchart TB
 | Duración de la ventana, en segundos | `RATE_LIMIT_WINDOW_SECONDS` | 60 |
 | Solicitudes por usuario autenticado | `RATE_LIMIT_PER_USER` | 300 |
 | Solicitudes por IP sin usuario | `RATE_LIMIT_PER_IP` | 120 |
+| Tope por IP, contando todas las solicitudes | `RATE_LIMIT_IP_CEILING` | 1200 |
 
-- El límite por IP es un middleware: corre antes de leer el cuerpo y de verificar la firma. El de usuario es un guard de un módulo importado **después** de `AuthModule`, porque los guards globales corren en el orden de sus módulos.
-- Una solicitud autenticada no gasta el cupo de la IP: en redes móviles muchas personas comparten dirección. Aun así, si el tráfico anónimo de una IP agota su cupo, también se rechazan las autenticadas que llegan desde ella hasta que acabe la ventana.
+- **Por qué dos guards.** El de autenticación responde 401 sin dejar correr a los siguientes, así que un límite puesto después no contaría los tokens rechazados. [`AddressCeilingGuard`](../../src/security/address-ceiling.guard.ts) corre antes y los cuenta; el `ThrottlerGuard` corre después, cuando ya sabe quién es el usuario. Los guards globales corren en el orden de sus módulos.
+- Una solicitud autenticada gasta el cupo de su usuario y no el de las solicitudes sin usuario: en redes móviles muchas personas comparten dirección. Sí cuenta para el tope de la IP, que por eso es mucho más alto.
+- El cupo es por persona o dirección, sumando todas las rutas. Sin [`generateKey`](../../src/security/throttler-options.ts), el paquete contaría cada ruta por separado.
 - Una dirección IPv6 se cuenta por su `/64`, que es lo que recibe un solo cliente.
-- `Retry-After` son los segundos que faltan para la siguiente ventana. La app lo usará para reintentar.
+- Cada solicitud cuenta durante una ventana. Al pasar el límite, se bloquea una ventana entera y `Retry-After` dice los segundos que faltan. La app lo usará para reintentar.
+- Las respuestas llevan `X-RateLimit-Limit`, `X-RateLimit-Remaining` y `X-RateLimit-Reset`.
 - Las rutas de salud también cuentan: el valor por defecto deja margen para las consultas de la plataforma.
-- Las ventanas son fijas: justo en el cambio de ventana puede pasar hasta el doble del límite.
-- Los contadores viven en la memoria del proceso: se pierden al reiniciar y cada instancia lleva los suyos. Con más de una hará falta un almacén compartido.
-
-Se escribió en [`src/security/`](../../src/security) en lugar de usar [`@nestjs/throttler`](https://docs.nestjs.com/security/rate-limiting.md), porque el paquete no se pudo instalar al hacer H1-04. Adoptarlo después cambia solo esa carpeta y su montaje en `configure-app.ts`.
+- Los guards corren después de leer el cuerpo. Una solicitud rechazada por el límite ya se leyó, hasta el tamaño máximo de abajo, y las que fallan antes (cuerpo grande o ilegible, ruta desconocida) no se cuentan.
+- Los contadores viven en la memoria del proceso: se pierden al reiniciar y cada instancia lleva los suyos. Con más de una hará falta un almacén compartido, como el de Redis para `@nestjs/throttler`.
 
 ### IP de quien llama
 
 La cabecera `X-Forwarded-For` la puede escribir cualquiera, así que por defecto se ignora. `TRUST_PROXY` dice en qué proxies confiar: cuántos hay delante de la API (`1`) o sus direcciones (`loopback`, `10.0.0.0/8`), separadas por comas. No existe la opción de confiar en todos.
 
-**En producción hay que configurarla.** Detrás de un proxy y con `0`, todas las solicitudes anónimas comparten la IP del proxy y, por tanto, un solo cupo. Un número de saltos mayor que el real permite falsear la IP.
+**En producción hay que configurarla.** Detrás de un proxy y con `0`, todas las solicitudes llegan con la IP del proxy: las anónimas comparten un solo cupo y todas juntas, un solo tope. Un número de saltos mayor que el real permite falsear la IP.
 
 ### Tamaño del cuerpo
 
@@ -85,9 +90,8 @@ CORS no se activa: la app nativa no lo necesita, y así el navegador no deja que
 
 | Qué se comprueba | Prueba |
 |---|---|
-| Límite por usuario y por IP, token rechazado, `Retry-After` y proxy de confianza | [`rate-limit.e2e-spec.ts`](../../test/rate-limit.e2e-spec.ts) |
+| Límite por usuario y por IP, tope, token rechazado, IPv6, `Retry-After` y proxy de confianza | [`rate-limit.e2e-spec.ts`](../../test/rate-limit.e2e-spec.ts) |
 | Cuerpo demasiado grande, límite de los lotes, cabeceras y CORS | [`security.e2e-spec.ts`](../../test/security.e2e-spec.ts) |
-| Ventanas y agrupación de direcciones | [`fixed-window.spec.ts`](../../src/security/fixed-window.spec.ts), [`address-key.spec.ts`](../../src/security/address-key.spec.ts) |
 
 ## Amenazas principales
 

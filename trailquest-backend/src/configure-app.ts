@@ -6,7 +6,6 @@ import { sendProblem } from './common/errors/problem.filter.js';
 import { requestContext } from './common/http/request-context.js';
 import type { Env } from './config/env.js';
 import { limitBodies } from './security/body-limits.js';
-import { limitByAddress, RateLimiter } from './security/rate-limiter.js';
 
 /** Setup shared by `main.ts` and the HTTP tests. Initialises the application. */
 export async function configureApp(app: NestExpressApplication): Promise<void> {
@@ -19,8 +18,6 @@ export async function configureApp(app: NestExpressApplication): Promise<void> {
   app.set('trust proxy', config.get('TRUST_PROXY', { infer: true }));
   // Registered before the body parser, so that its errors have a request ID.
   app.use(requestContext);
-  // Also before the body parser: a refused request costs no parsing.
-  app.use(limitByAddress(app.get(RateLimiter)));
   limitBodies(app, config);
   app.setGlobalPrefix('api/v1');
   await app.init();

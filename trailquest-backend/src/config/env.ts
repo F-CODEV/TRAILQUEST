@@ -39,10 +39,12 @@ const envSchema = z.object({
       hostname: /^(localhost|127\.0\.0\.1|\[::1\])$/,
     }),
   ]),
-  // Requests that each signed-in user, and each address, may make per window.
+  // Requests per window: of each signed-in user, of each address without a
+  // user, and of each address counting all of them.
   RATE_LIMIT_WINDOW_SECONDS: positive.max(3600).default(60),
   RATE_LIMIT_PER_USER: positive.default(300),
   RATE_LIMIT_PER_IP: positive.default(120),
+  RATE_LIMIT_IP_CEILING: positive.default(1200),
   BODY_LIMIT_BYTES: bodyBytes.default(102_400),
   POINT_BATCH_BODY_LIMIT_BYTES: bodyBytes.default(1_048_576),
   TRUST_PROXY: trustedProxies.default(0),

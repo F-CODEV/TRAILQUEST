@@ -99,13 +99,32 @@ describe('Rate limiting', () => {
     expectLimited(await get(PUBLIC));
   });
 
+  it('caps all the requests of one address, signed in or not', async () => {
+    await start({ RATE_LIMIT_IP_CEILING: '3' });
+
+    await getAs(ana).expect(200);
+    await getAs(bruno).expect(200);
+    await get(PUBLIC).expect(200);
+
+    expectLimited(await getAs(ana));
+  });
+
   it('limits by address the requests with a token that is refused', async () => {
-    await start({ RATE_LIMIT_PER_IP: '2' });
+    await start({ RATE_LIMIT_IP_CEILING: '2' });
 
     await getForged().expect(401);
     await getForged().expect(401);
 
     expectLimited(await getForged());
+  });
+
+  it('counts the requests of a caller across routes', async () => {
+    await start({ RATE_LIMIT_PER_IP: '2' });
+
+    await get(PUBLIC).expect(200);
+    await get(`${PUBLIC}/ready`).expect(200);
+
+    expectLimited(await get(PUBLIC));
   });
 
   it('ignores a forwarded address when it trusts no proxy', async () => {
@@ -125,5 +144,15 @@ describe('Rate limiting', () => {
 
     expectLimited(await getFrom('203.0.113.1'));
     await getFrom('203.0.113.2').expect(200);
+  });
+
+  it('counts an IPv6 network of 64 bits as one address', async () => {
+    await start({ RATE_LIMIT_PER_IP: '2', TRUST_PROXY: 'loopback' });
+
+    await getFrom('2001:db8:1:2::1').expect(200);
+    await getFrom('2001:db8:1:2:aaaa:bbbb:cccc:dddd').expect(200);
+
+    expectLimited(await getFrom('2001:db8:1:2::9'));
+    await getFrom('2001:db8:1:3::1').expect(200);
   });
 });
