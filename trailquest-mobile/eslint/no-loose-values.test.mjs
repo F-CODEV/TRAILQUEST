@@ -1,0 +1,71 @@
+// Run with `node --test`: it lints sample screens with the project's configuration.
+import assert from 'node:assert/strict';
+import { dirname, join } from 'node:path';
+import { test } from 'node:test';
+import { fileURLToPath } from 'node:url';
+
+import { ESLint } from 'eslint';
+
+const root = join(dirname(fileURLToPath(import.meta.url)), '..');
+const eslint = new ESLint({ cwd: root });
+
+/** Line 1 is the import and line 2 the signature. */
+const FIRST_LINE = 3;
+
+async function looseValueLines(body) {
+  const code = [
+    "import { Alert, Text, TextInput, View } from 'react-native';",
+    'export default function Screen({ on }: { on: boolean }) {',
+    ...body,
+    '}',
+  ].join('\n');
+  const [result] = await eslint.lintText(code, {
+    filePath: join(root, 'src/app/index.tsx'),
+  });
+  assert.ok(!result.messages.some((message) => message.fatal), 'the sample must parse');
+
+  const lines = result.messages
+    .filter((message) => message.ruleId === 'no-restricted-syntax')
+    .map((message) => message.line);
+  return [...new Set(lines)].sort((a, b) => a - b);
+}
+
+test('rejects literal colors and visible text', async () => {
+  const offending = [
+    "  const hex = '#C93A14';",
+    "  const rgb = 'rgba(0, 0, 0, 0.5)';",
+    '  const template = `1px solid #ffffff`;',
+    "  const named = { backgroundColor: 'red' };",
+    "  const choice = { color: on ? 'white' : 'black' };",
+    '  const a = <View style={{ borderColor: "blue" }} />;',
+    '  const b = <TextInput placeholderTextColor="gray" />;',
+    '  const c = <Text>Start running</Text>;',
+    "  const d = <Text>{'Pause'}</Text>;",
+    '  const e = <Text>{`Kilometer ${String(on)}`}</Text>;',
+    "  const f = <Text>{on ? 'Yes' : null}</Text>;",
+    "  const g = <Text>{on && 'Ready'}</Text>;",
+    '  const h = <TextInput placeholder="Email" />;',
+    "  const i = <View accessibilityLabel={on ? 'Close' : undefined} />;",
+    "  const j = { title: 'Profile' };",
+    "  Alert.alert('Careful');",
+  ];
+
+  assert.deepEqual(
+    await looseValueLines(offending),
+    offending.map((_, index) => index + FIRST_LINE),
+  );
+});
+
+test('accepts tokens, translations and values that nobody reads', async () => {
+  const allowed = [
+    '  const t = { pause: String(on) };',
+    "  const clear = { backgroundColor: 'transparent' };",
+    "  const layout = { flexDirection: 'row' as const };",
+    '  const a = <Text testID="home-title">{t.pause}</Text>;',
+    '  const b = <View accessibilityRole="radio" accessibilityLabel={t.pause} />;',
+    "  const c = <Text>{on ? t.pause : ' · '}</Text>;",
+    "  const d = <View>{t.pause === 'x' && <Text>{t.pause}</Text>}</View>;",
+  ];
+
+  assert.deepEqual(await looseValueLines(allowed), []);
+});
