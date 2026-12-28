@@ -25,6 +25,6 @@ Criterios de aceptación de la sección 11 del PRD. Se marca uno solo cuando exi
 
 ## Entrega
 
-- [ ] Documentación de instalación. (H1-02)
+- [x] Documentación de instalación. (H1-02) — [README](../README.md), y la [prueba en CI](../scripts/ci-database.mjs) levanta la base desde cero
 - [x] Variables de entorno documentadas. (H1-01) — [prueba](../src/config/env.spec.ts)
 - [ ] CI ejecuta pruebas y análisis estático. (H0-07)

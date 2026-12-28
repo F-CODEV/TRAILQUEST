@@ -79,6 +79,17 @@ erDiagram
 
 La base de datos impide el duplicado aunque el código falle. El código captura la violación y responde lo que corresponda; no consulta antes para «ver si existe».
 
+## Perfiles
+
+Un disparador sobre `auth.users` crea el perfil al registrarse la cuenta, y se borra con ella. `display_name` admite hasta 50 caracteres (vacío al principio) y `locale` es `es` (por defecto) o `en`.
+
+| Rol | Puede |
+|---|---|
+| `authenticated` | Leer su perfil y cambiar `display_name` y `locale` |
+| `anon` | Nada |
+
+Nadie crea ni borra perfiles desde la API. La función del disparador vive en el esquema `private`, que la Data API no expone.
+
 ## Migraciones
 
 1. `pnpm supabase migration new nombre_del_cambio`.
@@ -87,3 +98,5 @@ La base de datos impide el duplicado aunque el código falle. El código captura
 4. `pnpm supabase db reset` para aplicar todo desde cero.
 
 Una migración que ya está en `main` no se edita: se corrige con otra. PostGIS se instala en el esquema `extensions`.
+
+El mismo esquema se describe para Drizzle en `src/database/schema.ts`. `test/schema.e2e-spec.ts` compara las tablas de `public` con ese archivo (columnas, tipos, nulos, valores por defecto y clave primaria) y falla si difieren. No compara políticas, índices ni claves foráneas: de las políticas se ocupa pgTAP.

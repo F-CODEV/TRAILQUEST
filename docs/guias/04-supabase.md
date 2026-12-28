@@ -2,15 +2,18 @@
 
 ## Local (desde H1-02)
 
-No necesita cuenta. Corre en Docker con datos que puedes borrar sin miedo.
+No necesita cuenta. Corre en Docker (debe estar abierto) con datos que puedes borrar sin miedo.
 
 ```bash
 cd trailquest-backend
 pnpm supabase start      # la primera vez descarga las imágenes
 pnpm supabase status     # direcciones y claves locales
 pnpm supabase db reset   # borra todo y aplica las migraciones
+pnpm supabase test db    # pruebas de las políticas (pgTAP)
 pnpm supabase stop
 ```
+
+`pnpm run ci` hace lo mismo que GitHub: **borra la base local**, corre las pruebas y detiene Supabase.
 
 El panel queda en `http://127.0.0.1:54323`. Los correos de registro no se envían: se leen en el buzón local que muestra `status`.
 

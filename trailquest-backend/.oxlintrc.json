@@ -40,6 +40,23 @@
   },
   "overrides": [
     {
+      "files": ["src/**/*.ts"],
+      "excludeFiles": ["src/database/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              {
+                "group": ["@nestjs/drizzle", "drizzle-orm/node-postgres", "pg"],
+                "message": "Only src/database/ opens connections. Query through its Database service."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
       "files": [
         "src/modules/*/domain/**/*.ts"
       ],

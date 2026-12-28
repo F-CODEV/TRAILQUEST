@@ -4,13 +4,24 @@ NestJS 12 API on PostgreSQL with PostGIS, using Supabase for authentication, dat
 
 ## Commands
 
+You need Node 24, pnpm and Docker.
+
 ```bash
 pnpm install
-pnpm env:init      # creates the local environment file from .env.example
-pnpm start:dev     # API with reload
-pnpm verify        # types, lint, format and unit tests
-pnpm test:e2e      # builds, then tests the API over HTTP and as a process
+pnpm env:init          # creates the local environment file from .env.example
+pnpm supabase start    # local Postgres and Auth; the first run downloads images
+pnpm start:dev         # API with reload
+pnpm verify            # types, lint, format and unit tests; no Docker needed
+pnpm supabase test db  # pgTAP tests of the policies
+pnpm test:e2e          # builds, then tests the API against the local Supabase
+pnpm run ci            # all of the above; resets the local database, then stops it
 ```
+
+## Database
+
+The migrations in [`supabase/migrations`](supabase/migrations) are the only thing that changes the schema; `pnpm supabase db reset` rebuilds it from them. [`src/database/schema.ts`](src/database/schema.ts) describes the same tables for Drizzle, and a test fails if they differ.
+
+Queries go through `Database.asUser(claims, work)`, which runs them in a transaction with the `authenticated` role and the user's claims, so row level security applies even if a filter is missing. Only `src/database/` opens connections; lint enforces it.
 
 ## Configuration
 
@@ -32,7 +43,7 @@ Every route lives under `/api/v1`.
 | Route                      | Answers                                                                       |
 | -------------------------- | ----------------------------------------------------------------------------- |
 | `GET /api/v1/health`       | 200 while the process is alive                                                |
-| `GET /api/v1/health/ready` | 200 when the database accepts connections; 503 if not, and while shutting down |
+| `GET /api/v1/health/ready` | 200 when the database answers a query; 503 if not, and while shutting down       |
 
 Errors are `application/problem+json` with a stable `code` and the `requestId`, which is also in the `x-request-id` header and in every log line of that request.
 
@@ -56,6 +67,7 @@ One JSON object per line. Only allowed fields are written ([`log-entry.ts`](src/
 ```text
 src/config/                         Environment schema
 src/common/                         Errors, logs and request context
+src/database/                       Connection, Drizzle schema, queries as a user
 src/health/                         Liveness and readiness
 src/modules/<name>/domain/          Rules in plain TypeScript
 src/modules/<name>/application/     Use cases

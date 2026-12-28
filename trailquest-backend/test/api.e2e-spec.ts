@@ -1,5 +1,4 @@
 import { randomUUID } from 'node:crypto';
-import { createServer, type Server } from 'node:net';
 import {
   Body,
   Controller,
@@ -16,6 +15,7 @@ import { DomainError } from '../src/common/errors/domain-error.js';
 import { problemSchema } from '../src/common/errors/problem.js';
 import { JsonLogger } from '../src/common/logging/json-logger.js';
 import { configureApp } from '../src/configure-app.js';
+import { startDatabaseProxy } from './support/database-proxy.js';
 
 const pointSchema = z.object({
   latitude: z.number().min(-90).max(90),
@@ -67,7 +67,7 @@ function expectProblem(
 
 describe('API', () => {
   const lines: string[] = [];
-  let database: Server;
+  let database: Awaited<ReturnType<typeof startDatabaseProxy>>;
   let app: INestApplication<App>;
 
   const http = () => request(app.getHttpServer());
@@ -77,18 +77,11 @@ describe('API', () => {
       .filter((entry) => entry.requestId === requestId);
 
   beforeAll(async () => {
-    // Stands in for Postgres: readiness only needs the port to answer.
-    database = createServer((socket) => socket.end());
-    await new Promise<void>((resolve) => {
-      database.listen(0, '127.0.0.1', resolve);
-    });
-    const address = z.object({ port: z.number() }).parse(database.address());
+    // The local Supabase, behind a port that the tests can close.
+    database = await startDatabaseProxy();
 
     vi.stubEnv('NODE_ENV', 'test');
-    vi.stubEnv(
-      'DATABASE_URL',
-      `postgresql://postgres:postgres@127.0.0.1:${address.port}/postgres`,
-    );
+    vi.stubEnv('DATABASE_URL', database.url);
     vi.stubEnv('SUPABASE_URL', 'http://127.0.0.1:54321');
     // Imported now: the configuration is validated when the module is loaded.
     const { AppModule } = await import('../src/app.module.js');
@@ -105,7 +98,7 @@ describe('API', () => {
 
   afterAll(async () => {
     await app.close();
-    database.close();
+    await database.close();
     vi.unstubAllEnvs();
   });
 
@@ -210,7 +203,7 @@ describe('API', () => {
   });
 
   it('stays alive but is not ready once the database is gone', async () => {
-    await new Promise((resolve) => database.close(resolve));
+    await database.close();
 
     await http().get('/api/v1/health').expect(200, { status: 'ok' });
     expectProblem(
@@ -218,5 +211,7 @@ describe('API', () => {
       503,
       'SERVICE_UNAVAILABLE',
     );
+    // The pool's dropped connection is logged, and the process goes on.
+    expect(lines.join('')).toContain('Database connection error');
   });
 });

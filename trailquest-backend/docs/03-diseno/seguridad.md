@@ -4,7 +4,7 @@
 
 1. **Token:** firma asimétrica verificada con las claves públicas de Supabase, más emisor, audiencia y expiración.
 2. **Propietario:** toda consulta filtra por el usuario del token. Un recurso ajeno responde 404.
-3. **RLS:** la conexión actúa con el rol `authenticated` y los datos del usuario, no con un rol que se salte las políticas.
+3. **RLS:** cada transacción cambia al rol `authenticated` con los claims del usuario antes de consultar, así que las políticas se aplican aunque falte el filtro. El rol con el que se conecta la API sí se las salta; por eso la conexión no sale de `database/` ([arquitectura](arquitectura.md#acceso-a-la-base)).
 4. **Restricciones:** la base impide duplicados y saldos negativos aunque falle el código.
 
 ## Amenazas principales
