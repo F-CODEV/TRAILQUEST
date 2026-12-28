@@ -51,16 +51,18 @@ Un módulo usa a otro por su servicio público o por eventos, nunca por sus tabl
 flowchart LR
   req[Solicitud] --> ctx[requestContext: identificador y log final]
   ctx --> body[Lector del cuerpo]
-  body --> pipe[Pipe: esquema Zod]
+  body --> guard[Guard: token, salvo rutas públicas]
+  guard --> pipe[Pipe: esquema Zod]
   pipe --> handler[Controlador]
   handler --> res[Respuesta]
   body -. error .-> problem[sendProblem: problem+json]
+  guard -. 401 o 503 .-> problem
   pipe -. error .-> problem
   handler -. error .-> problem
   ctx -. ruta desconocida .-> problem
 ```
 
-`src/configure-app.ts` monta lo que no puede declararse en un módulo (el identificador de solicitud, el prefijo `/api/v1` y la respuesta para rutas fuera del prefijo) y lo usan `main.ts` y las pruebas. El filtro y el pipe globales se declaran en `AppModule`.
+`src/configure-app.ts` monta lo que no puede declararse en un módulo (el identificador de solicitud, el prefijo `/api/v1` y la respuesta para rutas fuera del prefijo) y lo usan `main.ts` y las pruebas. El filtro y el pipe globales se declaran en `AppModule`; el guard, en `src/auth/` ([seguridad](seguridad.md#verificación-del-token)).
 
 ## Acceso a la base
 

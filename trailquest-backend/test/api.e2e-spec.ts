@@ -7,6 +7,7 @@ import {
   Logger,
   Post,
 } from '@nestjs/common';
+import { Public } from '@nestjs/authentication';
 import { Test } from '@nestjs/testing';
 import request from 'supertest';
 import type { App } from 'supertest/types.js';
@@ -23,6 +24,7 @@ const pointSchema = z.object({
 });
 
 /** Routes that exist only here, to provoke each kind of error. */
+@Public()
 @Controller('probe')
 class ProbeController {
   private readonly logger = new Logger(ProbeController.name);

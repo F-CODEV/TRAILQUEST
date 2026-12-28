@@ -27,23 +27,27 @@ Queries go through `Database.asUser(claims, work)`, which runs them in a transac
 
 The API reads the environment (and the local environment file) once, validates it and refuses to start if a variable is missing or wrong, naming it without printing its value.
 
-| Variable       | Value                                    | Required          |
-| -------------- | ---------------------------------------- | ----------------- |
-| `NODE_ENV`     | `development`, `test` or `production`    | yes               |
-| `PORT`         | 1 to 65535                               | no, 3000 if unset |
-| `DATABASE_URL` | `postgresql://` connection string        | yes               |
-| `SUPABASE_URL` | `http(s)://` address of the Supabase API | yes               |
+| Variable       | Value                                  | Required          |
+| -------------- | -------------------------------------- | ----------------- |
+| `NODE_ENV`     | `development`, `test` or `production`  | yes               |
+| `PORT`         | 1 to 65535                             | no, 3000 if unset |
+| `DATABASE_URL` | `postgresql://` connection string      | yes               |
+| `SUPABASE_URL` | `https://` address of the Supabase API | yes               |
+
+`SUPABASE_URL` may use `http://` for `localhost`, `127.0.0.1` or `[::1]` only: it is where the keys that verify tokens come from.
 
 The rest of the code asks `ConfigService<Env, true>`; lint forbids `process.env`.
 
 ## HTTP
 
-Every route lives under `/api/v1`.
+Every route lives under `/api/v1` and needs `Authorization: Bearer <access token of Supabase>`, except the two health routes. A missing or invalid token gets 401; 503 means the signing keys cannot be downloaded.
 
-| Route                      | Answers                                                                       |
-| -------------------------- | ----------------------------------------------------------------------------- |
-| `GET /api/v1/health`       | 200 while the process is alive                                                |
-| `GET /api/v1/health/ready` | 200 when the database answers a query; 503 if not, and while shutting down       |
+| Route                      | Answers                                                                                    |
+| -------------------------- | ------------------------------------------------------------------------------------------ |
+| `GET /api/v1/health`       | 200 while the process is alive                                                             |
+| `GET /api/v1/health/ready` | 200 when the database answers a query; 503 if not, and while shutting down                 |
+| `GET /api/v1/users/me`     | The caller's `id`, `displayName`, `locale` (`es`, `en`) and `units` (`metric`, `imperial`) |
+| `PATCH /api/v1/users/me`   | Changes any of the last three and answers the profile                                      |
 
 Errors are `application/problem+json` with a stable `code` and the `requestId`, which is also in the `x-request-id` header and in every log line of that request.
 
@@ -66,6 +70,7 @@ One JSON object per line. Only allowed fields are written ([`log-entry.ts`](src/
 
 ```text
 src/config/                         Environment schema
+src/auth/                           Global guard: verification of Supabase tokens
 src/common/                         Errors, logs and request context
 src/database/                       Connection, Drizzle schema, queries as a user
 src/health/                         Liveness and readiness

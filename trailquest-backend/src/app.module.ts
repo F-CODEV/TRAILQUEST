@@ -1,10 +1,12 @@
 import { Module, StandardSchemaValidationPipe } from '@nestjs/common';
 import { ConfigModule } from '@nestjs/config';
 import { APP_FILTER, APP_PIPE } from '@nestjs/core';
+import { AuthModule } from './auth/auth.module.js';
 import { ProblemFilter } from './common/errors/problem.filter.js';
 import { ValidationFailedException } from './common/errors/validation-failed.exception.js';
 import { validateEnv } from './config/env.js';
 import { HealthModule } from './health/health.module.js';
+import { UsersModule } from './modules/users/users.module.js';
 
 @Module({
   imports: [
@@ -14,7 +16,9 @@ import { HealthModule } from './health/health.module.js';
       // Only validated values are served: nothing falls back to the raw ones.
       skipProcessEnv: true,
     }),
+    AuthModule,
     HealthModule,
+    UsersModule,
   ],
   providers: [
     { provide: APP_FILTER, useClass: ProblemFilter },

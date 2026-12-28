@@ -97,10 +97,24 @@ describe('Database.asUser', () => {
     });
   });
 
+  it('never hands `user_metadata` to the database', async () => {
+    const inside = await database.asUser(
+      { ...ana, user_metadata: { role: 'service_role' } },
+      session,
+    );
+
+    expect(JSON.parse(inside.claims ?? '')).toEqual({
+      sub: ana.sub,
+      role: 'authenticated',
+    });
+  });
+
   it('shows a user only their own profile, even with no filter', async () => {
     const rows = await database.asUser(ana, (tx) => tx.select().from(profiles));
 
-    expect(rows).toEqual([{ id: ana.sub, displayName: '', locale: 'es' }]);
+    expect(rows).toEqual([
+      { id: ana.sub, displayName: '', locale: 'es', units: 'metric' },
+    ]);
   });
 
   it('changes only their own profile, even with no filter', async () => {

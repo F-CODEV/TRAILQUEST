@@ -4,7 +4,7 @@ Criterios de aceptación de la sección 11 del PRD. Se marca uno solo cuando exi
 
 ## Backend
 
-- [ ] La autenticación funciona. (H1-03)
+- [x] La autenticación funciona. (H1-03) — [tokens reales](../test/auth.e2e-spec.ts), [rotación de claves](../test/key-rotation.e2e-spec.ts) y [perfil propio](../test/users.e2e-spec.ts). El registro y el inicio de sesión son de Supabase; las pantallas, H1-09
 - [ ] Los endpoints validan sus entradas. (H1-01, H3-01)
 - [ ] Se aplican permisos de propietario. (H3-07)
 - [ ] La sincronización es idempotente. (H3-02)

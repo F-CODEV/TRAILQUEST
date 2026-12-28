@@ -1,7 +1,7 @@
 -- Two users and an anonymous visitor against `profiles`.
 begin;
 create extension if not exists pgtap with schema extensions;
-select plan(14);
+select plan(15);
 
 insert into auth.users (id, email) values
   ('00000000-0000-4000-8000-00000000000a', 'ana@example.com'),
@@ -35,8 +35,13 @@ select results_eq(
   'a user sees only their own profile'
 );
 select lives_ok(
-  $$ update public.profiles set display_name = 'Ana', locale = 'en' $$,
+  $$ update public.profiles set display_name = 'Ana', locale = 'en', units = 'imperial' $$,
   'a user edits their profile'
+);
+select throws_ok(
+  $$ update public.profiles set units = 'nautical' $$,
+  '23514', null,
+  'an unknown unit system is refused'
 );
 select lives_ok(
   $$ update public.profiles set display_name = 'Intruder'
@@ -82,15 +87,15 @@ select throws_ok(
 -- Back to the owner of the tables, to see what was really written.
 reset role;
 select results_eq(
-  $$ select display_name, locale from public.profiles
+  $$ select display_name, locale, units from public.profiles
      where id = '00000000-0000-4000-8000-00000000000a' $$,
-  $$ values ('Ana'::text, 'en'::text) $$,
+  $$ values ('Ana'::text, 'en'::text, 'imperial'::text) $$,
   'the change to the own profile was saved'
 );
 select results_eq(
-  $$ select display_name, locale from public.profiles
+  $$ select display_name, locale, units from public.profiles
      where id = '00000000-0000-4000-8000-00000000000b' $$,
-  $$ values (''::text, 'es'::text) $$,
+  $$ values (''::text, 'es'::text, 'metric'::text) $$,
   'the other profile did not change'
 );
 
