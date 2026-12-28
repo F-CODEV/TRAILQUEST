@@ -98,3 +98,5 @@ Nadie crea ni borra perfiles desde la API. La función del disparador vive en el
 4. `pnpm supabase db reset` para aplicar todo desde cero.
 
 Una migración que ya está en `main` no se edita: se corrige con otra. PostGIS se instala en el esquema `extensions`.
+
+El mismo esquema se describe para Drizzle en `src/database/schema.ts`. `test/schema.e2e-spec.ts` compara las tablas de `public` con ese archivo (columnas, tipos, nulos, valores por defecto y clave primaria) y falla si difieren. No compara políticas, índices ni claves foráneas: de las políticas se ocupa pgTAP.

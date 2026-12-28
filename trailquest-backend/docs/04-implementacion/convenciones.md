@@ -65,5 +65,7 @@ this.logger.log('Request completed', { method, statusCode, durationMs });
 |---|---|
 | `pnpm verify` | Tipos, lint, formato y pruebas, en paralelo |
 | `pnpm start:dev` | API con recarga |
-| `pnpm test:e2e` | Compila y prueba la API por HTTP y como proceso |
+| `pnpm test:e2e` | Compila y prueba la API por HTTP y como proceso, contra Supabase local |
+| `pnpm supabase test db` | Pruebas pgTAP |
+| `pnpm run ci` | Todo lo anterior, como en GitHub; borra la base local |
 | `pnpm env:init` | Crea el archivo de entorno local desde el ejemplo |

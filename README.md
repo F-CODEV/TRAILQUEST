@@ -36,10 +36,10 @@ flowchart LR
 
 ## Run it
 
-You need Node 24 and pnpm. The app also needs Android Studio or Xcode, because it uses native modules that Expo Go does not include.
+You need Node 24 and pnpm. The API also needs Docker, for the local Supabase. The app also needs Android Studio or Xcode, because it uses native modules that Expo Go does not include.
 
 ```bash
-cd trailquest-backend && pnpm install && pnpm env:init && pnpm start:dev
+cd trailquest-backend && pnpm install && pnpm env:init && pnpm supabase start && pnpm start:dev
 cd trailquest-mobile  && pnpm install && pnpm env:init && pnpm android   # or: pnpm ios
 ```
 
