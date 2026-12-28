@@ -69,6 +69,17 @@ flowchart LR
 
 `src/configure-app.ts` monta lo que no puede declararse en un módulo (cabeceras de seguridad, proxy de confianza, identificador de solicitud, tamaño del cuerpo, el prefijo `/api/v1` y la respuesta para rutas fuera del prefijo) y lo usan `main.ts` y las pruebas. El filtro y el pipe globales se declaran en `AppModule`; el guard del token, en `src/auth/`, y los de los límites, en `src/security/` ([seguridad](seguridad.md#límites-contra-el-abuso)).
 
+## Contrato con la app
+
+```mermaid
+flowchart LR
+  zod[Esquemas Zod y @Endpoint] -- "pnpm contract:export" --> json[openapi.json]
+  zod -. "fuera de producción" .-> docs["/api/v1/docs"]
+  json -- "pnpm contract:generate" --> tipos[api.generated.ts en la app]
+```
+
+Los dos archivos se versionan y el CI los compara con su origen ([ADR-011](../decisiones/ADR-011-zod-openapi-contract.md)).
+
 ## Acceso a la base
 
 ```mermaid

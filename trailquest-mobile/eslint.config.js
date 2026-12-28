@@ -10,6 +10,8 @@ const forbidImports = (group, message) => ({
 
 module.exports = defineConfig([
   globalIgnores(['node_modules', '.expo', 'android', 'ios', 'dist', 'coverage']),
+  // Written by `pnpm contract:generate`.
+  globalIgnores(['src/core/network/api.generated.ts']),
   expoConfig,
   {
     files: ['**/*.{ts,tsx}'],

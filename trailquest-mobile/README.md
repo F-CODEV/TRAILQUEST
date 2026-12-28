@@ -10,6 +10,8 @@ pnpm env:init      # creates the local environment file from .env.example
 pnpm android       # builds and opens the development app; or: pnpm ios
 pnpm start         # only the bundler, when the app is already installed
 pnpm verify        # types, lint, format and tests
+pnpm contract:generate  # API types from the backend's openapi.json
+pnpm run ci        # verify, and fails if those types are out of date
 pnpm e2e           # Maestro flows on the connected device
 ```
 
