@@ -157,6 +157,9 @@ jobs:
         with:
           claude_code_oauth_token: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
           allowed_bots: claude[bot],github-actions[bot]
+          # Started by merging a pull request written by Claude, the action would
+          # deny package managers. This job runs the code of main, not of the PR.
+          restrict_untrusted_prs: "false"
           prompt: |
             Implement roadmap step ${{ needs.decide.outputs.step }}
             (${{ needs.decide.outputs.title }}), issue

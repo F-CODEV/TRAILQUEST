@@ -37,6 +37,8 @@ jobs:
             mobile:
               - *shared
               - 'trailquest-mobile/**'
+              # The app's API types are generated from it.
+              - 'trailquest-backend/openapi.json'
 
   repository:
     name: Secrets, roadmap and title
