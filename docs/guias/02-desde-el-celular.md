@@ -39,6 +39,10 @@ El comando para avanzar debe empezar el comentario. Un cohete 🚀 confirma que 
 | `modelo:opus` | En un issue o PR, hace que `@claude` use Opus |
 | `e2e` | Corre los flujos Maestro en el PR |
 
+## Modelo y esfuerzo
+
+El modelo de cada ejecución en GitHub lo fija su workflow con `--model`. El esfuerzo sale de `modelSettings` en `.claude/settings.json`: `xhigh` para Opus 5.6 y `high` para Sonnet 5.6. Al cambiar de versión de modelo hay que actualizar ahí su identificador.
+
 ## Qué revisar en un PR
 
 1. **What and why**: ¿resuelve lo que pedía el issue?
