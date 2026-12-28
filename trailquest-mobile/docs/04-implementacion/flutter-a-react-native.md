@@ -30,3 +30,15 @@ Formato: qué problema había, cómo se haría en Flutter, cómo se hizo aquí y
 - **Aquí:** [`openapi-typescript`](https://openapi-ts.dev) crea solo tipos en [`api.generated.ts`](../../src/core/network/api.generated.ts), desde el [`openapi.json`](../../../trailquest-backend/openapi.json) del backend. No genera código que viaje en la app.
 - **Por qué:** en TypeScript los tipos desaparecen al compilar y el JSON ya es un objeto, así que no hace falta serialización. La contrapartida es que un tipo no comprueba nada en ejecución: las respuestas críticas se validan con Zod (H1-10).
 - **Uso:** `components['schemas']['Profile']` es el tipo del perfil.
+
+### H1-06: tema, idiomas y formatos
+
+- **Problema:** ningún color ni texto suelto, tema claro u oscuro y dos idiomas, sin que se pueda olvidar una traducción.
+- **En Flutter:** `ThemeData` con `themeMode`, archivos ARB con `flutter_localizations` y `gen-l10n`, `intl` para los formatos y `shared_preferences` para recordar la elección.
+- **Aquí:**
+  - [`ThemeProvider`](../../src/theme/theme-provider.tsx) es un contexto de React, el equivalente a un `InheritedWidget`. `useTheme()` hace de `Theme.of(context)`. No hay herencia de estilos: cada componente pinta con los tokens.
+  - Los textos son objetos de TypeScript. El tipo sale de [`es.ts`](../../src/i18n/es.ts) y [`en.ts`](../../src/i18n/en.ts) debe cumplirlo: no hay generación de código. `t.home.tagline` es una propiedad normal.
+  - `useLocales()` de `expo-localization` vuelve a dibujar cuando cambia el idioma del teléfono.
+  - [`expo-sqlite/kv-store`](../../src/theme/preference-storage.ts) lee de forma síncrona, a diferencia de `shared_preferences`: el primer fotograma ya tiene el tema elegido. Lo leído se valida con Zod.
+  - Los [formatos](../../src/core/format/format.ts) usan `Intl`, incluido en JavaScript, y son funciones puras.
+- **Diferencia que importa:** en Flutter las fuentes y el icono se declaran en `pubspec.yaml`. Aquí van en plugins de `app.json`, que se aplican al compilar: cambiarlos exige una nueva development build.

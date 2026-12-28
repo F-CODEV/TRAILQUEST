@@ -1,6 +1,13 @@
 # Sistema de diseño
 
-**Estado: propuesta.** Queda aprobada cuando se cierre el issue de H0-05. H1-06 la convierte en código en `src/theme`.
+**Estado: aprobado** en H0-05. En código desde H1-06: los valores de este documento están en [`src/theme`](../../src/theme), y ningún componente escribe colores propios.
+
+| Qué | Dónde |
+|---|---|
+| Color | [`colors.ts`](../../src/theme/colors.ts) |
+| Tipografía | [`typography.ts`](../../src/theme/typography.ts) |
+| Espacio, forma y tacto | [`layout.ts`](../../src/theme/layout.ts) |
+| Tema claro, oscuro o del sistema | [`theme-provider.tsx`](../../src/theme/theme-provider.tsx) |
 
 ## Identidad
 
@@ -24,7 +31,8 @@ El rombo es la baliza que marca un sendero: es el logotipo y también el marcado
 | `lost` | Sin señal, error, acción destructiva | `#B3261E` | `#FF9E95` |
 | `info` | Sincronización y validación | `#1F5FA8` | `#93C2F5` |
 
-- El texto alcanza 4.5:1 sobre `ground` y `surface`, y el recorrido 3:1 sobre los colores del mapa, en ambos temas. H1-06 lo deja como prueba.
+- El texto alcanza 4.5:1 sobre `ground` y `surface`, en ambos temas. Lo exige [`colors.test.ts`](../../src/theme/colors.test.ts).
+- El recorrido alcanza 3:1 sobre los colores del mapa, en ambos temas. Queda pendiente hasta que exista el estilo del mapa (H2-08).
 - Ningún estado se distingue solo por color: la señal usa barras y texto; un checkpoint cumplido va relleno y uno pendiente, vacío; el tramo con mala señal va punteado.
 
 ## Tipografía
@@ -41,12 +49,29 @@ El rombo es la baliza que marca un sendero: es el logotipo y también el marcado
 
 Las cifras son tabulares: no se mueven al cambiar. Los tamaños crecen con la preferencia del sistema; `metricHero` se ajusta al ancho disponible.
 
+Donde la tabla da un rango, el código usa un valor: `heading` 22, `body` 16, `label` 14 y `metricHero` 116, que puede encoger hasta 100. Las fuentes van dentro de la app: las incrusta el plugin `expo-font` de `app.json`.
+
 ## Espacio, forma y tacto
 
 - Escala de 4: 4, 8, 12, 16, 20, 24, 32, 48. Margen lateral de 20.
 - Radios: 12 en avisos, 14 en botones, 22 en paneles.
 - Área táctil mínima de 48; 64 en los controles de la carrera.
 - Sin sombras: las capas se separan por color y borde.
+
+## Icono y pantalla de carga
+
+Un rombo relleno, centrado. En el icono, `accent` del tema oscuro sobre `ink` del claro. En la pantalla de carga, `accent` sobre `ground`, según el tema del sistema. Las imágenes se generan desde los tokens con `node scripts/brand-assets.mjs`; no se editan a mano.
+
+## Idioma y formatos
+
+La app habla español o inglés según el orden de idiomas del teléfono; con cualquier otro, inglés. Las unidades siguen al sistema: millas en Estados Unidos y Reino Unido, kilómetros en el resto. Ver [ADR-014](../decisiones/ADR-014-i18n-without-library.md).
+
+| Dato | Ejemplo en `es-ES` | Ejemplo en `en-US` | Sin dato |
+|---|---|---|---|
+| Distancia | `5,24 km` | `3.26 mi` | `–` |
+| Ritmo | `5:30 /km` | `8:51 /mi` | `–:––` |
+| Tiempo | `1:02:05` | `1:02:05` | `–` |
+| Fecha | `28 dic 2026` | `Dec 28, 2026` | `–` |
 
 ## Reglas de las pantallas
 

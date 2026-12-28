@@ -1,0 +1,18 @@
+appId: com.fcodev.trailquest
+name: The theme chosen by hand survives a restart
+---
+- launchApp:
+    clearState: true
+- assertVisible:
+    id: theme-option-system
+    checked: true
+- tapOn:
+    id: theme-option-dark
+- assertVisible:
+    id: theme-option-dark
+    checked: true
+- stopApp
+- launchApp
+- assertVisible:
+    id: theme-option-dark
+    checked: true

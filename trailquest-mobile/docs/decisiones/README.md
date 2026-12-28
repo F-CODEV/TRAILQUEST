@@ -17,3 +17,4 @@ Un ADR explica una decisión difícil de revertir: contexto, alternativas, decis
 | 011 | Zod como fuente del contrato y cliente generado | [backend](../../../trailquest-backend/docs/decisiones/ADR-011-zod-openapi-contract.md) |
 | 012 | Un repositorio con dos proyectos | [backend](../../../trailquest-backend/docs/decisiones/ADR-012-single-repository.md) |
 | 013 | Atomic design | [mobile](ADR-013-atomic-design.md) |
+| 014 | Textos y formatos sin librería de i18n | [mobile](ADR-014-i18n-without-library.md) |
