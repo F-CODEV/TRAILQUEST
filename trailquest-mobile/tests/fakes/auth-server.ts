@@ -1,14 +1,19 @@
 /** Supabase Auth as the app sees it: the answers of its REST API. */
+import { z } from 'zod';
+
 export const FAKE_AUTH_URL = 'http://127.0.0.1:54321';
 
-export type Endpoint =
-  | 'token:password'
-  | 'token:refresh_token'
-  | 'token:pkce'
-  | 'signup'
-  | 'recover'
-  | 'user'
-  | 'logout';
+const endpointSchema = z.enum([
+  'token:password',
+  'token:refresh_token',
+  'token:pkce',
+  'signup',
+  'recover',
+  'user',
+  'logout',
+]);
+
+export type Endpoint = z.infer<typeof endpointSchema>;
 
 type Reply = () => Promise<Response>;
 
@@ -76,7 +81,7 @@ export function createFakeAuthServer() {
     );
     const path = url.pathname.replace('/auth/v1/', '');
     const grant = url.searchParams.get('grant_type');
-    const endpoint = (grant === null ? path : `${path}:${grant}`) as Endpoint;
+    const endpoint = endpointSchema.parse(grant === null ? path : `${path}:${grant}`);
     const body: unknown =
       typeof init?.body === 'string' ? JSON.parse(init.body) : undefined;
     calls.push({

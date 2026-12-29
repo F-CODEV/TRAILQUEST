@@ -77,6 +77,18 @@ describe('without a session', () => {
     expect(shown('welcome-screen')).toBeOnTheScreen();
     expect(screen.queryByTestId(screenID)).not.toBeOnTheScreen();
   });
+
+  it('goes back from recovering the password to signing in', async () => {
+    const user = userEvent.setup();
+    await open('/');
+    await user.press(screen.getByTestId('welcome-sign-in'));
+    await user.press(screen.getByTestId('sign-in-forgot-password'));
+    expect(shown('forgot-password-screen')).toBeOnTheScreen();
+
+    await pressBack();
+
+    expect(shown('sign-in-screen')).toBeOnTheScreen();
+  });
 });
 
 describe('with a session', () => {

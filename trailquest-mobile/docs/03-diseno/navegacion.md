@@ -50,7 +50,8 @@ Cada sección es una pestaña. Las que tienen detalle llevan su propia pila, as�
 | Dónde está | A dónde va |
 |---|---|
 | Detalle de un desafío o equipo | A su lista, también si se llegó por un enlace |
-| Un formulario de cuenta | A la bienvenida |
+| Crear cuenta o iniciar sesión | A la bienvenida |
+| Recuperar contraseña | A iniciar sesión; a la bienvenida si se llegó desde un enlace vencido |
 | Actividad, Desafíos, Equipos o Perfil | A Explorar |
 | Explorar o bienvenida | Sale de la app |
 
