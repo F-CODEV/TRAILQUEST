@@ -1,9 +1,13 @@
 import { screen } from '@testing-library/react-native';
+import * as ReactNative from 'react-native';
 
+import { palettes } from '@/theme/colors';
 import { iconSize } from '@/theme/layout';
 
 import { renderWithTheme, setTextScale } from '../../../tests/render';
 import { Icon } from './icon';
+
+const scheme = jest.spyOn(ReactNative, 'useColorScheme');
 
 describe('Icon', () => {
   beforeEach(() => {
@@ -21,6 +25,15 @@ describe('Icon', () => {
 
     expect(screen.queryByTestId('icon')).not.toBeOnTheScreen();
     expect(screen.getByTestId('icon', { includeHiddenElements: true })).toBeOnTheScreen();
+  });
+
+  it.each(['light', 'dark'] as const)('paints its symbol in %s theme', async (name) => {
+    scheme.mockReturnValue(name);
+
+    await renderWithTheme(<Icon label="Info" name="info" testID="icon" />);
+
+    const [symbol] = screen.getByTestId('icon').children;
+    expect(symbol).toHaveProp('tintColor', palettes[name].ink);
   });
 
   it('grows with the text size of the device', async () => {

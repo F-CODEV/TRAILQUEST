@@ -1,8 +1,8 @@
-import { screen, userEvent } from '@testing-library/react-native';
+import { fireEvent, screen, userEvent } from '@testing-library/react-native';
 import * as ReactNative from 'react-native';
 
 import { palettes } from '@/theme/colors';
-import { touchTarget } from '@/theme/layout';
+import { borderWidth, touchTarget } from '@/theme/layout';
 
 import { renderWithTheme } from '../../../tests/render';
 import { TextField } from './text-field';
@@ -37,6 +37,26 @@ describe('TextField', () => {
 
     expect(onChangeText).not.toHaveBeenCalled();
     expect(screen.getByLabelText('Email')).toBeDisabled();
+  });
+
+  it.each(['light', 'dark'] as const)('marks the focus in %s', async (name) => {
+    scheme.mockReturnValue(name);
+    await renderWithTheme(<TextField label="Email" />);
+    const field = screen.getByLabelText('Email');
+
+    await fireEvent(field, 'focus');
+
+    expect(field).toHaveStyle({
+      borderColor: palettes[name].ink,
+      borderWidth: borderWidth.thick,
+    });
+
+    await fireEvent(field, 'blur');
+
+    expect(field).toHaveStyle({
+      borderColor: palettes[name].line,
+      borderWidth: borderWidth.thin,
+    });
   });
 
   it.each(['light', 'dark'] as const)('marks an invalid value in %s', async (name) => {

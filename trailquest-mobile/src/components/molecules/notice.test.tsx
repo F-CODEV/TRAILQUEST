@@ -1,10 +1,13 @@
 import { screen, userEvent } from '@testing-library/react-native';
-import { AccessibilityInfo } from 'react-native';
+import * as ReactNative from 'react-native';
+
+import { palettes } from '@/theme/colors';
 
 import { renderWithTheme } from '../../../tests/render';
 import { Notice } from './notice';
 
-const announce = jest.spyOn(AccessibilityInfo, 'announceForAccessibility');
+const announce = jest.spyOn(ReactNative.AccessibilityInfo, 'announceForAccessibility');
+const scheme = jest.spyOn(ReactNative, 'useColorScheme');
 
 describe('Notice', () => {
   beforeEach(() => {
@@ -30,6 +33,17 @@ describe('Notice', () => {
 
     expect(screen.queryByRole('alert')).not.toBeOnTheScreen();
     expect(screen.getByRole('text', { name: 'Run saved. Synced.' })).toBeOnTheScreen();
+  });
+
+  it.each(['light', 'dark'] as const)('paints its box in %s theme', async (name) => {
+    scheme.mockReturnValue(name);
+
+    await renderWithTheme(<Notice message="Not synced." testID="notice" tone="lost" />);
+
+    expect(screen.getByTestId('notice')).toHaveStyle({
+      backgroundColor: palettes[name].surface,
+      borderColor: palettes[name].lost,
+    });
   });
 
   it('offers an action that a screen reader reaches by itself', async () => {

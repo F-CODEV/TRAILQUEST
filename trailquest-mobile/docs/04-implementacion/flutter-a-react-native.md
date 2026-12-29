@@ -52,6 +52,6 @@ Formato: qué problema había, cómo se haría en Flutter, cómo se hizo aquí y
   - La semántica va en props: `accessibilityRole`, `accessibilityLabel` y `accessibilityState` hacen de `Semantics`; `accessible` en un `View` agrupa como `MergeSemantics`, y `aria-hidden` excluye como `ExcludeSemantics`.
   - `accessibilityLiveRegion` solo existe en Android. En iOS hay que anunciar a mano: [`useAnnouncement`](../../src/components/use-announcement.ts).
   - El texto crece solo con la preferencia del sistema, como con `textScaler`. Los iconos no: [`Icon`](../../src/components/atoms/icon.tsx) lee `fontScale` de `useWindowDimensions()`.
-  - [`expo-symbols`](https://docs.expo.dev/versions/latest/sdk/symbols/) usa los iconos del sistema (SF Symbols y Material Symbols), no una fuente propia como `Icons`. Al ser un módulo nativo, exige una nueva development build.
+  - [`expo-symbols`](https://docs.expo.dev/versions/latest/sdk/symbols/) usa en iOS los iconos del sistema (SF Symbols). En Android los dibuja como texto con la fuente Material Symbols que trae el paquete, igual que `Icons` en Flutter. Al ser un módulo nativo, exige una nueva development build.
   - El catálogo es una ruta más dentro de `Stack.Protected` con `guard={__DEV__}`, el equivalente a `kDebugMode` en las redirecciones de `go_router`.
   - Las [pruebas](../../tests/app/catalog.test.tsx) buscan por rol y nombre; `renderRouter` monta la navegación real.
