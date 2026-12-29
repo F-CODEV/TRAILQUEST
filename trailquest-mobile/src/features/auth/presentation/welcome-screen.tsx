@@ -7,9 +7,7 @@ import { ScreenTemplate } from '@/components/templates/screen-template';
 import { ThemePicker } from '@/features/settings/presentation/theme-picker';
 import { useI18n } from '@/i18n/use-i18n';
 
-import { sessionStore } from '../application/session-store';
-
-/** What someone without a session sees. Sign up and sign in arrive in H1-09. */
+/** What someone without a session sees. */
 export function WelcomeScreen() {
   const { t } = useI18n();
 
@@ -25,24 +23,31 @@ export function WelcomeScreen() {
       <Text style={styles.text} tone="muted">
         {t.welcome.tagline}
       </Text>
+      <Button
+        label={t.welcome.signUp}
+        onPress={() => {
+          router.push('/sign-up');
+        }}
+        testID="welcome-sign-up"
+      />
+      <Button
+        label={t.welcome.signIn}
+        onPress={() => {
+          router.push('/sign-in');
+        }}
+        testID="welcome-sign-in"
+        variant="secondary"
+      />
       <ThemePicker />
       {__DEV__ && (
-        <>
-          {/* Until H1-09 there are no accounts: this opens the app to work on it. */}
-          <Button
-            label={t.welcome.devSignIn}
-            onPress={sessionStore.signIn}
-            testID="dev-sign-in"
-          />
-          <Button
-            label={t.catalog.open}
-            onPress={() => {
-              router.push('/catalog');
-            }}
-            testID="open-catalog"
-            variant="secondary"
-          />
-        </>
+        <Button
+          label={t.catalog.open}
+          onPress={() => {
+            router.push('/catalog');
+          }}
+          testID="open-catalog"
+          variant="secondary"
+        />
       )}
     </ScreenTemplate>
   );

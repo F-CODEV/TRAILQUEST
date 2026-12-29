@@ -4,7 +4,81 @@ export const en: Messages = {
   appName: 'TrailQuest',
   welcome: {
     tagline: 'Run. Explore. Compete. Earn.',
-    devSignIn: 'Enter without an account (development)',
+    signUp: 'Create account',
+    signIn: 'Sign in',
+  },
+  auth: {
+    fields: {
+      email: 'Email',
+      password: 'Password',
+      newPassword: 'New password',
+      confirmation: 'Repeat the password',
+    },
+    fieldErrors: {
+      'email-required': 'Enter your email.',
+      'email-invalid': 'Enter a valid email.',
+      'password-required': 'Enter your password.',
+      'password-too-short': 'Use at least 8 characters.',
+      'password-too-long': 'Use a shorter password.',
+      'passwords-differ': 'The passwords do not match.',
+    },
+    failures: {
+      'invalid-credentials': 'Wrong email or password.',
+      'email-not-confirmed':
+        'Confirm your email with the link we sent you, then sign in again.',
+      'weak-password': 'Choose a password that is harder to guess.',
+      'same-password': 'Choose a password other than the previous one.',
+      'too-many-attempts': 'Too many attempts. Wait a few minutes.',
+      'invalid-link':
+        'The link no longer works. Ask for a new one and open it on this phone.',
+      offline: 'You are offline. Try again when you have Internet.',
+      unavailable: 'The service is not available. Try again later.',
+      unexpected: 'We could not do it. Try again.',
+    },
+    signIn: {
+      title: 'Sign in',
+      submit: 'Enter',
+      forgotPassword: 'I forgot my password',
+      noAccount: 'Create an account',
+      confirming: 'Confirming your email',
+      linkFailed:
+        'The link no longer works. If you already confirmed your email, sign in with your password.',
+    },
+    signUp: {
+      title: 'Create account',
+      submit: 'Create my account',
+      sentTitle: 'Check your email',
+      sentMessage:
+        'If the email can be registered, a link to confirm it is on its way. If you already have an account, sign in or recover your password.',
+      toSignIn: 'Go to sign in',
+    },
+    forgotPassword: {
+      title: 'Recover password',
+      hint: 'We will email you a link to choose another one. Open it on this phone.',
+      submit: 'Send link',
+      sentTitle: 'Check your email',
+      sentMessage:
+        'If there is an account with that email, a link will arrive in a few minutes. Open it on this phone.',
+    },
+    resetPassword: {
+      title: 'New password',
+      checking: 'Checking the link',
+      submit: 'Save password',
+      offline: 'You are offline. When you have Internet, ask for a new link.',
+      doneTitle: 'Password changed',
+      doneMessage: 'Use it the next time you sign in.',
+      continue: 'Continue',
+      requestAnother: 'Ask for another link',
+      goHome: 'Go to the start',
+    },
+    signOut: {
+      action: 'Sign out',
+      unsyncedTitle: 'Some runs are not synced',
+      unsyncedMessage:
+        'They stay saved on this phone and will not be sent until you sign in again.',
+      anyway: 'Sign out anyway',
+      cancel: 'Cancel',
+    },
   },
   sections: {
     explore: 'Explore',
@@ -34,9 +108,6 @@ export const en: Messages = {
     detailTitle: 'Team',
     detailEmptyTitle: 'No team data',
     detailMessage: 'Its members and leaderboard will appear here.',
-  },
-  profile: {
-    signOut: 'Sign out',
   },
   notFound: {
     title: 'This screen does not exist',

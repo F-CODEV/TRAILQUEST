@@ -35,3 +35,52 @@ describe('resolveDeepLink', () => {
     expect(resolveDeepLink(link)).toBe(invalidLinkPath);
   });
 });
+
+describe('resolveDeepLink with the links of the emails', () => {
+  const code = '0b8f3c1e-2a4d-4b6f-8c9e-1d2a3b4c5d6e';
+  const flow = 'd3de618cfca2718a343262dd9060057c';
+  // As Auth sends them: the error goes in the query and in the fragment.
+  const failure =
+    'error=access_denied&error_code=otp_expired&error_description=Email+link+is+invalid';
+
+  it.each(['reset-password', 'sign-in'])('opens %s with its code', (route) => {
+    expect(resolveDeepLink(`trailquest://${route}?code=${code}&sb_flow_id=${flow}`)).toBe(
+      `/${route}?code=${code}&sb_flow_id=${flow}`,
+    );
+    expect(resolveDeepLink(`trailquest://${route}?code=${code}`)).toBe(
+      `/${route}?code=${code}`,
+    );
+    expect(resolveDeepLink(`trailquest://${route}?code=${code}#sb=`)).toBe(
+      `/${route}?code=${code}`,
+    );
+  });
+
+  it.each([
+    `?${failure}&sb_flow_id=${flow}#${failure}&sb=`,
+    `#${failure}&sb=`,
+    `?${failure}`,
+  ])('keeps only that the link failed from %s', (rest) => {
+    expect(resolveDeepLink(`trailquest://reset-password${rest}`)).toBe(
+      '/reset-password?link=failed',
+    );
+  });
+
+  it.each([
+    ['trailquest://reset-password', '/reset-password'],
+    ['trailquest://sign-in', '/sign-in'],
+  ])('opens %s without anything', (link, path) => {
+    expect(resolveDeepLink(link)).toBe(path);
+  });
+
+  it.each([
+    'trailquest://reset-password?code=123',
+    `trailquest://reset-password?code=${code}&next=profile`,
+    `trailquest://reset-password?code=${code}&sb_flow_id=../../other`,
+    `trailquest://reset-password?code=${code}&code=${flow}`,
+    `trailquest://reset-password#access_token=abc&refresh_token=def&type=recovery`,
+    `trailquest://sign-up?code=${code}`,
+    `trailquest://profile?code=${code}`,
+  ])('rejects %s', (link) => {
+    expect(resolveDeepLink(link)).toBe(invalidLinkPath);
+  });
+});
