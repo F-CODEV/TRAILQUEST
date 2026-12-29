@@ -2,8 +2,51 @@ import type { Messages } from './es';
 
 export const en: Messages = {
   appName: 'TrailQuest',
-  home: {
+  welcome: {
     tagline: 'Run. Explore. Compete. Earn.',
+    devSignIn: 'Enter without an account (development)',
+  },
+  sections: {
+    explore: 'Explore',
+    activity: 'Activity',
+    challenges: 'Challenges',
+    teams: 'Teams',
+    profile: 'Profile',
+  },
+  explore: {
+    emptyTitle: 'No routes yet',
+    emptyMessage: 'Nearby routes will appear here.',
+  },
+  activity: {
+    emptyTitle: 'No runs yet',
+    emptyMessage: 'Your runs will appear here.',
+  },
+  challenges: {
+    emptyTitle: 'No challenges yet',
+    emptyMessage: 'Open challenges will appear here.',
+    detailTitle: 'Challenge',
+    detailEmptyTitle: 'No challenge data',
+    detailMessage: 'Its rules and your progress will appear here.',
+  },
+  teams: {
+    emptyTitle: 'You have no team yet',
+    emptyMessage: 'Your teams will appear here.',
+    detailTitle: 'Team',
+    detailEmptyTitle: 'No team data',
+    detailMessage: 'Its members and leaderboard will appear here.',
+  },
+  profile: {
+    signOut: 'Sign out',
+  },
+  notFound: {
+    title: 'This screen does not exist',
+    message: 'Check the link or go back to the start.',
+    action: 'Go to the start',
+  },
+  unexpectedError: {
+    title: 'Something went wrong',
+    message: 'We could not show this screen.',
+    retry: 'Try again',
   },
   theme: {
     title: 'Theme',

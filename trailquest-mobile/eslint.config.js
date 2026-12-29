@@ -74,6 +74,13 @@ module.exports = defineConfig([
     ),
   },
   {
+    files: ['src/components/templates/**/*.{ts,tsx}'],
+    rules: forbidImports(
+      ['**/features/**'],
+      'Atomic design: a template arranges components and knows no feature.',
+    ),
+  },
+  {
     files: ['src/**/*.{ts,tsx}'],
     ignores: ['src/theme/colors.ts', 'src/i18n/**', '**/*.test.{ts,tsx}'],
     plugins: { local },

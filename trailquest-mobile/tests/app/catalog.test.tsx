@@ -30,7 +30,7 @@ describe('component catalog', () => {
     Object.assign(globalThis, { __DEV__: development });
   });
 
-  it('is reached from the home screen in development', async () => {
+  it('is reached from the welcome screen in development', async () => {
     const user = userEvent.setup();
     await open('/');
 
@@ -45,7 +45,7 @@ describe('component catalog', () => {
     await open('/catalog');
 
     expect(screen.queryByTestId('catalog-screen')).not.toBeOnTheScreen();
-    expect(screen.getByTestId('home-screen')).toBeOnTheScreen();
+    expect(screen.getByTestId('welcome-screen')).toBeOnTheScreen();
     expect(screen.queryByRole('button', { name: catalog.open })).not.toBeOnTheScreen();
   });
 

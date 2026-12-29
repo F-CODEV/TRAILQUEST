@@ -46,4 +46,15 @@ describe('Icon', () => {
       height: iconSize.md * 2,
     });
   });
+
+  it('keeps its size where the space cannot grow', async () => {
+    setTextScale(2);
+
+    await renderWithTheme(<Icon fixed label="Info" name="info" testID="icon" />);
+
+    expect(screen.getByTestId('icon')).toHaveStyle({
+      width: iconSize.md,
+      height: iconSize.md,
+    });
+  });
 });

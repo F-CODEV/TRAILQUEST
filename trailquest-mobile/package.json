@@ -43,7 +43,8 @@
     "contract:generate": "openapi-typescript ../trailquest-backend/openapi.json -o src/core/network/api.generated.ts",
     "contract:check": "openapi-typescript ../trailquest-backend/openapi.json -o src/core/network/api.generated.ts --check",
     "env:init": "node ../scripts/env-init.mjs .",
-    "typecheck": "tsc --noEmit",
+    "routes:generate": "expo customize tsconfig.json",
+    "typecheck": "pnpm run routes:generate && tsc --noEmit",
     "lint": "eslint . --max-warnings 0",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
@@ -52,7 +53,7 @@
     "test:lint-rules": "node --test eslint/no-loose-values.test.mjs",
     "test:cov": "jest --coverage",
     "e2e": "maestro test .maestro",
-    "verify": "node ../scripts/run-parallel.mjs typecheck lint format:check test test:lint-rules",
+    "verify": "pnpm run typecheck && node ../scripts/run-parallel.mjs lint format:check test test:lint-rules",
     "ci": "pnpm run verify && pnpm run contract:check",
     "e2e:build": "node scripts/e2e.mjs build",
     "e2e:ci": "node scripts/e2e.mjs run"
