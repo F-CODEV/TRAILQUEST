@@ -10,6 +10,10 @@ export const es = {
     light: 'Claro',
     dark: 'Oscuro',
   },
+  connection: {
+    online: 'Con conexión',
+    offline: 'Sin conexión',
+  },
 };
 
 export type Messages = typeof es;

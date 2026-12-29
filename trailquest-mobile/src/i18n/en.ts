@@ -11,4 +11,8 @@ export const en: Messages = {
     light: 'Light',
     dark: 'Dark',
   },
+  connection: {
+    online: 'Online',
+    offline: 'Offline',
+  },
 };
