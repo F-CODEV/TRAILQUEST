@@ -19,5 +19,6 @@ La tercera. `src/components` tiene `atoms`, `molecules`, `organisms` y `template
 ## Consecuencias
 
 - Las piezas de `components` se prueban con datos simples.
-- Cada nivel solo usa niveles inferiores. Lo verifica ESLint.
+- Cada nivel solo usa niveles inferiores. ESLint verifica que ninguna pieza importe un nivel superior.
+- Excepción: un átomo puede usar los átomos básicos (`Text`, `Icon`, `Spinner`). Sin ella, un botón o una insignia repetirían el texto y el icono.
 - La duda habitual, «¿molécula u organismo?», se resuelve así: si combina átomos para una sola tarea, es molécula; si forma una sección completa, es organismo.

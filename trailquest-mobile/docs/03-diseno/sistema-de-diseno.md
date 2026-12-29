@@ -7,6 +7,7 @@
 | Color | [`colors.ts`](../../src/theme/colors.ts) |
 | Tipografía | [`typography.ts`](../../src/theme/typography.ts) |
 | Espacio, forma y tacto | [`layout.ts`](../../src/theme/layout.ts) |
+| Átomos y moléculas | [`components`](../../src/components), ver [Catálogo](#catálogo) |
 | Tema claro, oscuro o del sistema | [`theme-provider.tsx`](../../src/theme/theme-provider.tsx) |
 
 ## Identidad
@@ -85,9 +86,48 @@ La app habla español o inglés según el orden de idiomas del teléfono; con cu
 
 | Nivel | Ejemplos | Puede usar |
 |---|---|---|
-| Átomos | `Text`, `Button`, `Icon`, `CheckpointMark`, `SignalBars` | Tokens |
-| Moléculas | `Metric`, `StatusChip`, `Notice`, `RouteRow` | Átomos |
+| Átomos | `Text`, `Button`, `TextField`, `Icon`, `Badge` | Tokens y los átomos básicos (`Text`, `Icon`, `Spinner`) |
+| Moléculas | `FormField`, `MetricTile`, `ListItem`, `Notice` | Átomos |
 | Organismos | `MetricsPanel`, `RunControls`, `SplitsChart` | Moléculas y átomos |
 | Plantillas | `MapSheetLayout`, `FormLayout` | Todo lo anterior, sin datos |
 
+Los átomos básicos son la excepción dentro de un mismo nivel: un botón o una insignia se escriben con ellos. Lo que comparten varias piezas y no es un componente, como el tipo `Action` o `useAnnouncement`, vive en la raíz de `src/components`.
+
 Lo que conoce una función concreta vive en `src/features/<función>/ui`, no aquí.
+
+## Catálogo
+
+Para verlo todo en un teléfono: en una development build, «Abrir el catálogo» en la pantalla de inicio, o el enlace `trailquest://catalog`. Ahí se cambia el tema. La ruta está protegida y **no existe en una build publicada** ([`_layout.tsx`](../../src/app/_layout.tsx)). Una pieza nueva se añade también al [catálogo](../../src/features/catalog/presentation/catalog-screen.tsx).
+
+### Átomos
+
+| Pieza | Para qué | Estados y variantes | Lector de pantalla |
+|---|---|---|---|
+| [`Text`](../../src/components/atoms/text.tsx) | Todo texto | Estilos de la tabla de tipografía; `tone` es un token de color | El contenido; el título pide `accessibilityRole="header"` |
+| [`Icon`](../../src/components/atoms/icon.tsx) | SF Symbols en iOS, Material Symbols en Android | `sm`, `md`, `lg` | Con `label`, imagen con ese nombre; sin él, se salta |
+| [`Button`](../../src/components/atoms/button.tsx) | Acciones | `primary`, `accent`, `secondary`, `destructive`; `loading`, `disabled` | Botón; ocupado al cargar y deshabilitado si no se puede pulsar |
+| [`TextField`](../../src/components/atoms/text-field.tsx) | Entrada de texto | Con foco, `invalid`, `disabled` | El nombre es `label` |
+| [`Badge`](../../src/components/atoms/badge.tsx) | Insignia de estado | Tonos `ink`, `good`, `weak`, `lost`, `info`; icono opcional | Su texto |
+| [`Divider`](../../src/components/atoms/divider.tsx) | Separador | | Se salta |
+| [`Spinner`](../../src/components/atoms/spinner.tsx) | Indicador de carga | | Progreso ocupado con nombre; sin `label`, se salta |
+| [`Container`](../../src/components/atoms/container.tsx) | Agrupar sobre `surface` | `card`, `panel` | Cada hijo por separado |
+
+### Moléculas
+
+| Pieza | Para qué | Estados y variantes | Lector de pantalla |
+|---|---|---|---|
+| [`FormField`](../../src/components/molecules/form-field.tsx) | Campo con etiqueta y error | `error`, `disabled` | La etiqueta nombra el campo; el error es su pista y se anuncia al aparecer |
+| [`MetricTile`](../../src/components/molecules/metric-tile.tsx) | Tarjeta de métrica | `regular`, `hero` | «Etiqueta: valor»; `spokenValue` sustituye a un guion |
+| [`ListItem`](../../src/components/molecules/list-item.tsx) | Fila de una lista | Con `onPress` es botón; `disabled` | Un solo elemento con título, subtítulo y valor |
+| [`Notice`](../../src/components/molecules/notice.tsx) | Aviso | `info`, `good`, `weak`, `lost`; acción opcional | Se anuncia al aparecer; `weak` y `lost` son alertas |
+| [`EmptyState`](../../src/components/molecules/empty-state.tsx) | Estado vacío | Acción opcional | Título como encabezado |
+| [`ConnectionStatus`](../../src/components/molecules/connection-status.tsx) | Estado de conexión | Con y sin conexión | Se anuncia cuando cambia |
+
+### Reglas comunes
+
+- **Texto al 200 %:** ningún texto limita su escala ni vive en una caja de alto fijo; el texto salta de línea y los iconos crecen con él. A partir de 1,5 veces el tamaño normal, `ListItem` pone el valor final bajo el título en lugar de al lado. La única excepción es `metricHero`, que se mantiene en una línea y encoge. Las pantallas con contenido deben poder desplazarse.
+- **Color:** un estado se dice con texto o forma además del color. El botón destructivo es de contorno: no existe un token de texto sobre `lost`.
+- **Deshabilitado:** `muted` sobre `surface`, sin transparencias.
+- **Textos:** las piezas reciben sus textos ya traducidos; solo `ConnectionStatus`, con un vocabulario fijo, los toma de `src/i18n`.
+
+Las pruebas de Jest comprueban rol, nombre, estados, pulsación y que nada impida crecer al texto. **No miden el dibujo:** el aspecto al 200 % y la lectura con TalkBack y VoiceOver se revisan en el catálogo, en un teléfono (H6-05).

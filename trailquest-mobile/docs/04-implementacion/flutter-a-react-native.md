@@ -42,3 +42,16 @@ Formato: qué problema había, cómo se haría en Flutter, cómo se hizo aquí y
   - [`expo-sqlite/kv-store`](../../src/theme/preference-storage.ts) lee de forma síncrona, a diferencia de `shared_preferences`: el primer fotograma ya tiene el tema elegido. Lo leído se valida con Zod.
   - Los [formatos](../../src/core/format/format.ts) usan `Intl`, incluido en JavaScript, y son funciones puras.
 - **Diferencia que importa:** en Flutter las fuentes y el icono se declaran en `pubspec.yaml`. Aquí van en plugins de `app.json`, que se aplican al compilar: cambiarlos exige una nueva development build.
+
+### H1-07: componentes del sistema de diseño
+
+- **Problema:** construir una vez las piezas repetidas, accesibles y en los dos temas, y poder verlas juntas.
+- **En Flutter:** `FilledButton`, `TextField` y `ListTile` de Material ya traen estados y semántica; se ajustan con `ThemeData`. Para lo propio se usa `Semantics`, y para verlo todo, `widgetbook`.
+- **Aquí:**
+  - React Native trae piezas sin estilo ni estados: [`Button`](../../src/components/atoms/button.tsx) es un `Pressable` con todo lo demás encima.
+  - La semántica va en props: `accessibilityRole`, `accessibilityLabel` y `accessibilityState` hacen de `Semantics`; `accessible` en un `View` agrupa como `MergeSemantics`, y `aria-hidden` excluye como `ExcludeSemantics`.
+  - `accessibilityLiveRegion` solo existe en Android. En iOS hay que anunciar a mano: [`useAnnouncement`](../../src/components/use-announcement.ts).
+  - El texto crece solo con la preferencia del sistema, como con `textScaler`. Los iconos no: [`Icon`](../../src/components/atoms/icon.tsx) lee `fontScale` de `useWindowDimensions()`.
+  - [`expo-symbols`](https://docs.expo.dev/versions/latest/sdk/symbols/) usa en iOS los iconos del sistema (SF Symbols). En Android los dibuja como texto con la fuente Material Symbols que trae el paquete, igual que `Icons` en Flutter. Al ser un módulo nativo, exige una nueva development build.
+  - El catálogo es una ruta más dentro de `Stack.Protected` con `guard={__DEV__}`, el equivalente a `kDebugMode` en las redirecciones de `go_router`.
+  - Las [pruebas](../../tests/app/catalog.test.tsx) buscan por rol y nombre; `renderRouter` monta la navegación real.
