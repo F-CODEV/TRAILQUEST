@@ -25,7 +25,7 @@ export const en: Messages = {
     failures: {
       'invalid-credentials': 'Wrong email or password.',
       'email-not-confirmed':
-        'Confirm your email with the link we sent you, then sign in again.',
+        'Confirm your email with the link we sent you, then sign in again. If it expired, create the account again with the same email and password to get another one.',
       'weak-password': 'Choose a password that is harder to guess.',
       'same-password': 'Choose a password other than the previous one.',
       'too-many-attempts': 'Too many attempts. Wait a few minutes.',
@@ -42,7 +42,7 @@ export const en: Messages = {
       noAccount: 'Create an account',
       confirming: 'Confirming your email',
       linkFailed:
-        'The link no longer works. If you already confirmed your email, sign in with your password.',
+        'The link no longer works. If you already confirmed your email, sign in with your password. If not, create the account again with the same email and password to get another one.',
     },
     signUp: {
       title: 'Create account',

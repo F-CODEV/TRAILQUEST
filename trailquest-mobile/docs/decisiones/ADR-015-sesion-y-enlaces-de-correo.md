@@ -34,6 +34,7 @@ Lo comprobado contra Supabase local y la documentación de Expo:
 - Cerrar sesión borra primero lo local, sin esperar a la red, y después intenta revocarla en el servidor.
 - PKCE con identificador de flujo en cada enlace, y [`expo-crypto`](../../src/core/crypto/web-crypto.ts) para el azar y SHA-256.
 - Durante un minuto no se repite la petición de un correo: se responde como la primera vez.
+- No hay una operación para reenviar la confirmación: repetir el registro de una cuenta sin confirmar envía otro enlace y conserva la primera contraseña (comprobado contra Supabase local). Las pantallas lo explican.
 - Supabase exige confirmar el correo, y también el teléfono aunque no se use: sin lo segundo, responde «ya registrado» a un registro repetido. La app trata igual un correo nuevo y uno registrado.
 
 ## Consecuencias

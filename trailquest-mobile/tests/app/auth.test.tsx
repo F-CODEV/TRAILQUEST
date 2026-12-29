@@ -339,6 +339,24 @@ describe('the link that confirms an account', () => {
     });
     expect(screen.getByTestId('sign-in-email')).toBeOnTheScreen();
   });
+
+  it('lets someone whose link expired sign up again for another one', async () => {
+    server.current.on('token:password', reply.error(400, 'email_not_confirmed'));
+    await openLink('trailquest://sign-in?error=access_denied&error_code=otp_expired');
+    await shown('sign-in-screen');
+    await fill('sign-in');
+    await press('sign-in-submit');
+    expect(await shown('auth-failure')).toBeOnTheScreen();
+    expect(screen.getByText(t.auth.failures['email-not-confirmed'])).toBeOnTheScreen();
+
+    await press('sign-in-sign-up');
+    await shown('sign-up-screen');
+    await fill('sign-up');
+    await press('sign-up-submit');
+
+    expect(await shown('sign-up-sent')).toBeOnTheScreen();
+    expect(server.current.callsTo('signup')).toHaveLength(1);
+  });
 });
 
 describe('signing out', () => {

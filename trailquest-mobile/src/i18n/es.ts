@@ -24,7 +24,7 @@ export const es = {
     failures: {
       'invalid-credentials': 'Correo o contraseña incorrectos.',
       'email-not-confirmed':
-        'Confirma tu correo con el enlace que te enviamos y vuelve a entrar.',
+        'Confirma tu correo con el enlace que te enviamos y vuelve a entrar. Si venció, crea la cuenta otra vez con el mismo correo y contraseña para recibir otro.',
       'weak-password': 'Elige una contraseña más difícil de adivinar.',
       'same-password': 'Elige una contraseña distinta a la anterior.',
       'too-many-attempts': 'Demasiados intentos. Espera unos minutos.',
@@ -40,7 +40,7 @@ export const es = {
       noAccount: 'Crear una cuenta',
       confirming: 'Confirmando tu correo',
       linkFailed:
-        'El enlace ya no sirve. Si ya confirmaste tu correo, entra con tu contraseña.',
+        'El enlace ya no sirve. Si ya confirmaste tu correo, entra con tu contraseña. Si no, crea la cuenta otra vez con el mismo correo y contraseña para recibir otro.',
     },
     signUp: {
       title: 'Crear cuenta',
