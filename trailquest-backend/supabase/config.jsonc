@@ -16,7 +16,20 @@
   // only through the NestJS API. Auth is still served on this port.
   "api": { "enabled": false, "port": 54321 },
 
-  "auth": { "enabled": true, "enable_anonymous_sign_ins": false },
+  "auth": {
+    "enabled": true,
+    "enable_anonymous_sign_ins": false,
+    "minimum_password_length": 8,
+    // Links in the emails open the app.
+    "site_url": "trailquest://sign-in",
+    "additional_redirect_urls": ["trailquest://**"],
+    // With confirmation, signing up with a registered address answers like any
+    // other, so it does not reveal who has an account.
+    "email": { "enable_confirmations": true },
+    // Phone sign-up is off, but while phones are confirmed automatically Auth
+    // answers "already registered" to a repeated email sign-up.
+    "sms": { "enable_confirmations": true }
+  },
 
   "studio": { "enabled": true, "port": 54323 },
   // Sign-up emails are not sent: they are read here.
