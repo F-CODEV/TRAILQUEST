@@ -3,7 +3,83 @@ export const es = {
   appName: 'TrailQuest',
   welcome: {
     tagline: 'Corre. Explora. Compite. Gana.',
-    devSignIn: 'Entrar sin cuenta (desarrollo)',
+    signUp: 'Crear cuenta',
+    signIn: 'Iniciar sesión',
+  },
+  auth: {
+    fields: {
+      email: 'Correo',
+      password: 'Contraseña',
+      newPassword: 'Contraseña nueva',
+      confirmation: 'Repite la contraseña',
+    },
+    fieldErrors: {
+      'email-required': 'Escribe tu correo.',
+      'email-invalid': 'Escribe un correo válido.',
+      'password-required': 'Escribe tu contraseña.',
+      'password-too-short': 'Usa al menos 8 caracteres.',
+      'password-too-long': 'Usa una contraseña más corta.',
+      'passwords-differ': 'Las contraseñas no coinciden.',
+    },
+    failures: {
+      'invalid-credentials': 'Correo o contraseña incorrectos.',
+      'email-not-confirmed':
+        'Confirma tu correo con el enlace que te enviamos y vuelve a entrar. Si venció, crea la cuenta otra vez con el mismo correo y contraseña para recibir otro.',
+      'weak-password': 'Elige una contraseña más difícil de adivinar.',
+      'same-password': 'Elige una contraseña distinta a la anterior.',
+      'too-many-attempts': 'Demasiados intentos. Espera unos minutos.',
+      'invalid-link': 'El enlace ya no sirve. Pide uno nuevo y ábrelo en este teléfono.',
+      offline: 'Sin conexión. Inténtalo cuando tengas Internet.',
+      unavailable: 'El servicio no está disponible. Inténtalo más tarde.',
+      unexpected: 'No pudimos hacerlo. Inténtalo de nuevo.',
+    },
+    signIn: {
+      title: 'Iniciar sesión',
+      submit: 'Entrar',
+      forgotPassword: 'Olvidé mi contraseña',
+      noAccount: 'Crear una cuenta',
+      confirming: 'Confirmando tu correo',
+      linkFailed:
+        'El enlace ya no sirve. Si ya confirmaste tu correo, entra con tu contraseña. Si no, crea la cuenta otra vez con el mismo correo y contraseña para recibir otro.',
+    },
+    signUp: {
+      title: 'Crear cuenta',
+      submit: 'Crear mi cuenta',
+      sentTitle: 'Revisa tu correo',
+      sentMessage:
+        'Si el correo puede registrarse, te llegará un enlace para confirmarlo. Si ya tienes cuenta, inicia sesión o recupera tu contraseña.',
+      toSignIn: 'Ir a iniciar sesión',
+    },
+    forgotPassword: {
+      title: 'Recuperar contraseña',
+      hint: 'Te enviaremos un enlace para elegir otra. Ábrelo en este teléfono.',
+      submit: 'Enviar enlace',
+      sentTitle: 'Revisa tu correo',
+      sentMessage:
+        'Si hay una cuenta con ese correo, te llegará un enlace en unos minutos. Ábrelo en este teléfono.',
+    },
+    resetPassword: {
+      title: 'Contraseña nueva',
+      checking: 'Comprobando el enlace',
+      submit: 'Guardar contraseña',
+      offline: 'Sin conexión. Cuando tengas Internet, pide un enlace nuevo.',
+      signedInInvalid: 'El enlace ya no sirve. Para pedir otro, cierra sesión.',
+      signedInOffline:
+        'Sin conexión. Cuando tengas Internet, cierra sesión y pide un enlace nuevo.',
+      doneTitle: 'Contraseña cambiada',
+      doneMessage: 'Úsala la próxima vez que entres.',
+      continue: 'Continuar',
+      requestAnother: 'Pedir otro enlace',
+      goHome: 'Ir al inicio',
+    },
+    signOut: {
+      action: 'Cerrar sesión',
+      unsyncedTitle: 'Hay carreras sin sincronizar',
+      unsyncedMessage:
+        'Se quedan guardadas en este teléfono y no se enviarán hasta que vuelvas a entrar.',
+      anyway: 'Cerrar sesión de todos modos',
+      cancel: 'Cancelar',
+    },
   },
   sections: {
     explore: 'Explorar',
@@ -33,9 +109,6 @@ export const es = {
     detailTitle: 'Equipo',
     detailEmptyTitle: 'Sin datos del equipo',
     detailMessage: 'Aquí verás sus miembros y la clasificación.',
-  },
-  profile: {
-    signOut: 'Cerrar sesión',
   },
   notFound: {
     title: 'Esta pantalla no existe',

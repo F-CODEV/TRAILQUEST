@@ -12,6 +12,7 @@
 - Los tipos de la API salen de `src/core/network/api.generated.ts`. No se edita a mano: se regenera con `pnpm contract:generate` cuando cambia `openapi.json` del backend.
 - Las variables `EXPO_PUBLIC_*` se leen solo en `core/config` y se validan al arrancar. Son públicas: van dentro de la app.
 - Los componentes interactivos llevan `testID` estable y etiqueta de accesibilidad.
+- Los formularios usan React Hook Form con un esquema de Zod en `domain`; el esquema devuelve códigos de error y la pantalla los traduce.
 - El compilador de React está activo; no se añade `useMemo` ni `useCallback` sin una medición.
 
 ## Nombres

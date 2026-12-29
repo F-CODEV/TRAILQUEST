@@ -5,12 +5,15 @@ import { z } from 'zod';
 
 export const LOCAL_SUPABASE_URL = 'http://127.0.0.1:54321';
 
-const statusSchema = z.object({ PUBLISHABLE_KEY: z.string().min(1) });
-let publishableKey: string | undefined;
+const statusSchema = z.object({
+  PUBLISHABLE_KEY: z.string().min(1),
+  SECRET_KEY: z.string().min(1),
+});
+let keys: z.infer<typeof statusSchema> | undefined;
 
 /** Asked to the running stack, so that no key is written in the repository. */
-function localPublishableKey(): string {
-  publishableKey ??= statusSchema.parse(
+function localKeys(): z.infer<typeof statusSchema> {
+  keys ??= statusSchema.parse(
     JSON.parse(
       execFileSync('pnpm', ['exec', 'supabase', 'status', '-o', 'json'], {
         encoding: 'utf8',
@@ -18,8 +21,8 @@ function localPublishableKey(): string {
         shell: process.platform === 'win32',
       }),
     ),
-  ).PUBLISHABLE_KEY;
-  return publishableKey;
+  );
+  return keys;
 }
 
 const sessionSchema = z.object({
@@ -32,9 +35,27 @@ export interface Account {
   token: string;
 }
 
+async function callAuth(
+  path: string,
+  key: string,
+  body: Record<string, unknown>,
+  headers: Record<string, string>,
+): Promise<unknown> {
+  const response = await fetch(`${LOCAL_SUPABASE_URL}/auth/v1/${path}`, {
+    method: 'POST',
+    headers: { apikey: key, 'content-type': 'application/json', ...headers },
+    body: JSON.stringify(body),
+  });
+  if (!response.ok) {
+    throw new Error(`Auth answered ${response.status} to ${path}`);
+  }
+  return response.json();
+}
+
 /**
- * Registers a new account. `metadata` becomes its `user_metadata`, and
- * `audience` the `aud` of its token.
+ * Registers a new account and signs it in. `metadata` becomes its
+ * `user_metadata`, and `audience` the `aud` of its token. The account is created
+ * already confirmed: the stack of these tests has no inbox.
  */
 export async function signUp({
   metadata = {},
@@ -43,22 +64,40 @@ export async function signUp({
   metadata?: Record<string, unknown>;
   audience?: string;
 } = {}): Promise<Account> {
-  const response = await fetch(`${LOCAL_SUPABASE_URL}/auth/v1/signup`, {
-    method: 'POST',
-    headers: {
-      apikey: localPublishableKey(),
-      'content-type': 'application/json',
-      ...(audience === undefined ? {} : { 'x-jwt-aud': audience }),
-    },
-    body: JSON.stringify({
-      email: `${randomUUID()}@example.com`,
-      password: randomUUID(),
-      data: metadata,
-    }),
-  });
-  if (!response.ok) {
-    throw new Error(`Sign-up answered ${response.status}`);
-  }
-  const session = sessionSchema.parse(await response.json());
+  const { PUBLISHABLE_KEY, SECRET_KEY } = localKeys();
+  const credentials = {
+    email: `${randomUUID()}@example.com`,
+    password: randomUUID(),
+  };
+  const headers: Record<string, string> =
+    audience === undefined ? {} : { 'x-jwt-aud': audience };
+
+  await callAuth(
+    'admin/users',
+    SECRET_KEY,
+    { ...credentials, email_confirm: true, user_metadata: metadata },
+    headers,
+  );
+  const session = sessionSchema.parse(
+    await callAuth(
+      'token?grant_type=password',
+      PUBLISHABLE_KEY,
+      credentials,
+      headers,
+    ),
+  );
   return { id: session.user.id, token: session.access_token };
+}
+
+const settingsSchema = z.object({
+  mailer_autoconfirm: z.boolean(),
+  phone_autoconfirm: z.boolean(),
+});
+
+/** What the running Auth confirms without asking. */
+export async function authSettings() {
+  const response = await fetch(`${LOCAL_SUPABASE_URL}/auth/v1/settings`, {
+    headers: { apikey: localKeys().PUBLISHABLE_KEY },
+  });
+  return settingsSchema.parse(await response.json());
 }

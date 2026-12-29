@@ -17,7 +17,7 @@ Android e iOS, en español e inglés, con las cinco secciones del PRD 3. Quedan 
 | RNF-12 | Cobertura de la lógica de dominio de al menos 85% | Umbral en CI |
 | RNF-13 | El consumo de batería se mide, no se supone | Medición en teléfono físico (H6-03) |
 | RNF-14 | Controles de al menos 48 dp y etiquetas para lector de pantalla | Pruebas de componentes y revisión H6-05 |
-| RNF-15 | Los tokens de sesión viven en almacenamiento seguro | Revisión y prueba del adaptador |
+| RNF-15 | Los tokens de sesión viven en almacenamiento seguro | [Pruebas del adaptador](../../src/features/auth/infrastructure/secure-session-storage.test.ts) y del [inicio de sesión](../../src/features/auth/infrastructure/supabase-auth.test.ts) |
 
 ## Límites de plataforma aceptados
 

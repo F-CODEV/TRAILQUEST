@@ -16,6 +16,8 @@ pnpm run ci        # verify, and fails if those types are out of date
 pnpm e2e           # Maestro flows on the connected device
 ```
 
+Accounts need a Supabase: run the local one with `pnpm supabase start` in `trailquest-backend`, and put its address and publishable key (`pnpm supabase status`) in `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_PUBLISHABLE_KEY`. Emails are read in the local inbox. Without the variables the app opens and says that the service is not available. Tests need none of this.
+
 The app needs a development build: Expo Go does not include its native modules. `android/` and `ios/` are generated from `app.json` and are not committed.
 
 ## Structure

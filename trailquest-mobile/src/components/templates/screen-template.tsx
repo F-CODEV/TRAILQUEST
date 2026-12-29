@@ -34,7 +34,13 @@ export function ScreenTemplate({
       style={[styles.screen, { backgroundColor: colors.ground }]}
       testID={testID}
     >
-      <ScrollView contentContainerStyle={[styles.content, centered && styles.centered]}>
+      <ScrollView
+        // With the keyboard open, what is under it can be reached and a button
+        // answers to the first press.
+        automaticallyAdjustKeyboardInsets
+        contentContainerStyle={[styles.content, centered && styles.centered]}
+        keyboardShouldPersistTaps="handled"
+      >
         {title !== undefined && (
           <Text accessibilityRole="header" variant="title">
             {title}

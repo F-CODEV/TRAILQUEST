@@ -1,15 +1,10 @@
 /**
- * Whether there is a session. It lives only in memory: H1-09 connects it to
- * Supabase Auth, which restores the session and is the one that signs in.
+ * Whether there is a session on this device, which is not whether the server can
+ * be reached: the app opens without Internet. The adapter of Supabase Auth keeps
+ * it up to date.
  */
 let signedIn = false;
 const listeners = new Set<() => void>();
-
-const change = (next: boolean) => {
-  if (next === signedIn) return;
-  signedIn = next;
-  for (const listener of listeners) listener();
-};
 
 export const sessionStore = {
   isSignedIn: () => signedIn,
@@ -19,10 +14,9 @@ export const sessionStore = {
       listeners.delete(listener);
     };
   },
-  signIn: () => {
-    change(true);
-  },
-  signOut: () => {
-    change(false);
+  set: (next: boolean) => {
+    if (next === signedIn) return;
+    signedIn = next;
+    for (const listener of listeners) listener();
   },
 };

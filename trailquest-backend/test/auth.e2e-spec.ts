@@ -9,6 +9,7 @@ import { startApi } from './support/api.js';
 import { LOCAL_DATABASE_URL } from './support/local-database.js';
 import {
   type Account,
+  authSettings,
   LOCAL_SUPABASE_URL,
   signUp,
 } from './support/local-supabase.js';
@@ -66,6 +67,15 @@ describe('Authentication', () => {
 
   afterEach(() => {
     vi.useRealTimers();
+  });
+
+  // With either one on, Auth answers "already registered" to a repeated sign-up,
+  // and the app's promise not to reveal who has an account is broken.
+  it('runs on an Auth that confirms no email or phone by itself', async () => {
+    await expect(authSettings()).resolves.toEqual({
+      mailer_autoconfirm: false,
+      phone_autoconfirm: false,
+    });
   });
 
   afterAll(async () => {

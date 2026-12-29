@@ -32,6 +32,11 @@ function Navigator() {
         <Stack.Protected guard={!signedIn} redirectTo="(app)">
           <Stack.Screen name="(auth)" />
         </Stack.Protected>
+        {/* A link of an email opens it with or without a session. */}
+        <Stack.Screen
+          name="reset-password"
+          options={{ headerShown: true, title: t.auth.resetPassword.title }}
+        />
         {/* The component catalog is internal: a release build cannot reach it. */}
         <Stack.Protected guard={__DEV__}>
           <Stack.Screen

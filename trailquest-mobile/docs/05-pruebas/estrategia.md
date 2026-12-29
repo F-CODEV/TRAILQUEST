@@ -8,6 +8,8 @@
 | Punta a punta | Flujos completos en emulador Android | Maestro | PRs con etiqueta `e2e` y `main` |
 | Teléfono físico | GPS real, pantalla bloqueada y batería | A mano, con lista de verificación | Pasos marcados `tú` |
 
+Lo que solo existe en un teléfono o en un servidor se sustituye en [`tests/fakes`](../../tests/fakes): el almacenamiento seguro, con su límite de tamaño, y Supabase Auth. La librería de Auth es la real.
+
 La simulación no sustituye la prueba física: un emulador no reproduce el ahorro de batería de cada fabricante ni la señal real.
 
 ## Maestro
