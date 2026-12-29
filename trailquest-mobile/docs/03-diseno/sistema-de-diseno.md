@@ -104,7 +104,7 @@ Para verlo todo en un teléfono: en una development build, «Abrir el catálogo�
 | Pieza | Para qué | Estados y variantes | Lector de pantalla |
 |---|---|---|---|
 | [`Text`](../../src/components/atoms/text.tsx) | Todo texto | Estilos de la tabla de tipografía; `tone` es un token de color | El contenido; el título pide `accessibilityRole="header"` |
-| [`Icon`](../../src/components/atoms/icon.tsx) | SF Symbols en iOS, Material Symbols en Android | `sm`, `md`, `lg` | Con `label`, imagen con ese nombre; sin él, se salta |
+| [`Icon`](../../src/components/atoms/icon.tsx) | SF Symbols en iOS, Material Symbols en Android | `sm`, `md`, `lg`; `fixed` no crece con el texto | Con `label`, imagen con ese nombre; sin él, se salta |
 | [`Button`](../../src/components/atoms/button.tsx) | Acciones | `primary`, `accent`, `secondary`, `destructive`; `loading`, `disabled` | Botón; ocupado al cargar y deshabilitado si no se puede pulsar |
 | [`TextField`](../../src/components/atoms/text-field.tsx) | Entrada de texto | Con foco, `invalid`, `disabled` | El nombre es `label` |
 | [`Badge`](../../src/components/atoms/badge.tsx) | Insignia de estado | Tonos `ink`, `good`, `weak`, `lost`, `info`; icono opcional | Su texto |
@@ -135,7 +135,7 @@ Cinco pestañas con icono y nombre; la activa va en `accent` y el resto en `mute
 
 ### Reglas comunes
 
-- **Texto al 200 %:** ningún texto limita su escala ni vive en una caja de alto fijo; el texto salta de línea y los iconos crecen con él. A partir de 1,5 veces el tamaño normal, `ListItem` pone el valor final bajo el título en lugar de al lado. La única excepción es `metricHero`, que se mantiene en una línea y encoge. Las pantallas con contenido deben poder desplazarse.
+- **Texto al 200 %:** ningún texto limita su escala ni vive en una caja de alto fijo; el texto salta de línea y los iconos crecen con él. A partir de 1,5 veces el tamaño normal, `ListItem` pone el valor final bajo el título en lugar de al lado. Hay dos excepciones: `metricHero`, que se mantiene en una línea y encoge, y la [barra de secciones](#barra-de-secciones), de alto fijo. Las pantallas con contenido deben poder desplazarse.
 - **Color:** un estado se dice con texto o forma además del color. El botón destructivo es de contorno: no existe un token de texto sobre `lost`.
 - **Deshabilitado:** `muted` sobre `surface`, sin transparencias.
 - **Textos:** las piezas reciben sus textos ya traducidos; solo `ConnectionStatus`, con un vocabulario fijo, los toma de `src/i18n`.
