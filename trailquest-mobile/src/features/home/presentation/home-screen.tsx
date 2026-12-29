@@ -1,6 +1,8 @@
+import { router } from 'expo-router';
 import { StyleSheet, Text } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
+import { Button } from '@/components/atoms/button';
 import { ThemePicker } from '@/features/settings/presentation/theme-picker';
 import { useI18n } from '@/i18n/use-i18n';
 import { screenMargin, spacing } from '@/theme/layout';
@@ -22,6 +24,16 @@ export function HomeScreen() {
       </Text>
       <Text style={[textStyles.body, { color: colors.muted }]}>{t.home.tagline}</Text>
       <ThemePicker />
+      {__DEV__ && (
+        <Button
+          label={t.catalog.open}
+          onPress={() => {
+            router.push('/catalog');
+          }}
+          testID="open-catalog"
+          variant="secondary"
+        />
+      )}
     </SafeAreaView>
   );
 }

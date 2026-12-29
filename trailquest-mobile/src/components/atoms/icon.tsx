@@ -7,8 +7,22 @@ import { useTheme } from '@/theme/theme-provider';
 
 type PlatformSymbol = Extract<SymbolViewProps['name'], object>;
 
-/** SF Symbols on iOS, Material Symbols on Android. Add here the ones a screen needs. */
-const symbols = {
+/** The icons of the app. Add here the ones a screen needs. */
+export const iconNames = [
+  'chevron',
+  'empty',
+  'error',
+  'info',
+  'offline',
+  'online',
+  'success',
+  'warning',
+] as const;
+
+export type IconName = (typeof iconNames)[number];
+
+/** SF Symbols on iOS, Material Symbols on Android. */
+const symbols: Readonly<Record<IconName, PlatformSymbol>> = {
   chevron: { ios: 'chevron.right', android: 'chevron_right' },
   empty: { ios: 'tray', android: 'inbox' },
   error: { ios: 'xmark.octagon', android: 'error' },
@@ -17,9 +31,7 @@ const symbols = {
   online: { ios: 'wifi', android: 'wifi' },
   success: { ios: 'checkmark.circle', android: 'check_circle' },
   warning: { ios: 'exclamationmark.triangle', android: 'warning' },
-} as const satisfies Record<string, PlatformSymbol>;
-
-export type IconName = keyof typeof symbols;
+};
 
 export interface IconProps {
   readonly name: IconName;
