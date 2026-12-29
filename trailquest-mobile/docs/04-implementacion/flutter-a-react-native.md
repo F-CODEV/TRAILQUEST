@@ -69,3 +69,16 @@ Formato: qué problema había, cómo se haría en Flutter, cómo se hizo aquí y
   - Un `ErrorBoundary` exportado desde un layout atrapa lo que se lance al dibujar, como `ErrorWidget.builder`, y permite reintentar. No atrapa errores de eventos ni de código asíncrono.
 - **Diferencia que importa:** toda ruta se puede abrir por enlace sin declarar nada. Lo que no deba abrirse hay que rechazarlo, y por eso hay una [lista permitida](../../src/core/navigation/deep-link.ts).
 - **Al probar:** `renderRouter` monta las rutas reales. [Las pruebas](../../tests/app/navigation.test.tsx) usan la implementación Android de `BackHandler`, porque Jest corre como iOS.
+
+### H1-09: cuentas y sesión
+
+- **Problema:** entrar, seguir dentro sin Internet, recuperar la contraseña desde un correo y no guardar un token fuera del almacenamiento seguro.
+- **En Flutter:** `supabase_flutter` restaura la sesión, escucha los enlaces y refresca solo; `flutter_secure_storage` como almacenamiento propio, y `Form` con `TextFormField` y sus `validator`.
+- **Aquí:**
+  - Solo [`@supabase/auth-js`](../../src/features/auth/infrastructure/supabase-auth.ts). Los enlaces no los procesa la librería: llegan como una ruta más y la pantalla entrega el código.
+  - [`expo-secure-store`](../../src/features/auth/infrastructure/secure-session-storage.ts) es `flutter_secure_storage`, con lectura síncrona y un límite de tamaño que obliga a partir la sesión.
+  - [React Hook Form](../../src/features/auth/presentation/auth-field.tsx) hace de `Form`: `useController` conecta cada campo, como `FormField<T>`, y solo vuelve a dibujar el campo que cambia. Las reglas no van en el widget, sino en un [esquema de Zod](../../src/features/auth/domain/credentials.ts) que se prueba sin pantalla y devuelve códigos que la pantalla traduce.
+  - El doble envío se corta con un `useRef`: el estado no cambia hasta el siguiente dibujo, a diferencia de un campo de un `State`.
+  - La [composición](../../src/features/auth/auth.ts) es un módulo con una instancia perezosa, donde en Flutter habría un proveedor de Riverpod o `get_it`.
+  - Lo que en Dart da `package:crypto`, aquí lo da un módulo nativo que se instala como [`crypto` global](../../src/core/crypto/web-crypto.ts).
+- **Al probar:** la librería real contra un [servidor falso](../../tests/fakes/auth-server.ts) que responde a `fetch`, con los temporizadores de Jest para los reintentos. Es el papel de `MockClient` de `package:http`.

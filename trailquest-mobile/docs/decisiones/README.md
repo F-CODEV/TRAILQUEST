@@ -18,3 +18,4 @@ Un ADR explica una decisión difícil de revertir: contexto, alternativas, decis
 | 012 | Un repositorio con dos proyectos | [backend](../../../trailquest-backend/docs/decisiones/ADR-012-single-repository.md) |
 | 013 | Atomic design | [mobile](ADR-013-atomic-design.md) |
 | 014 | Textos y formatos sin librería de i18n | [mobile](ADR-014-i18n-without-library.md) |
+| 015 | Sesión en almacenamiento seguro y enlaces con PKCE | [mobile](ADR-015-sesion-y-enlaces-de-correo.md) |

@@ -18,13 +18,17 @@ flowchart TD
   end
 ```
 
-El diagrama es el destino. Desde H1-08 existen la bienvenida, las cinco secciones y el detalle de un desafío y de un equipo, con pantallas vacías.
+El diagrama es el destino. Existen la bienvenida, las pantallas de cuenta, las cinco secciones y el detalle de un desafío y de un equipo, estos con pantallas vacías.
 
 ## Árbol de rutas
 
 | Archivo en `src/app` | Ruta | Qué es |
 |---|---|---|
 | `(auth)/welcome.tsx` | `/welcome` | Bienvenida, sin sesión |
+| `(auth)/sign-up.tsx` | `/sign-up` | Crear cuenta |
+| `(auth)/sign-in.tsx` | `/sign-in` | Iniciar sesión y llegada del enlace de confirmación |
+| `(auth)/forgot-password.tsx` | `/forgot-password` | Pedir el enlace de recuperación |
+| `reset-password.tsx` | `/reset-password` | Contraseña nueva, con o sin sesión |
 | `(app)/(tabs)/index.tsx` | `/` | Explorar |
 | `(app)/(tabs)/activity.tsx` | `/activity` | Actividad |
 | `(app)/(tabs)/challenges/` | `/challenges`, `/challenges/{id}` | Desafíos: lista y detalle |
@@ -39,13 +43,14 @@ Cada sección es una pestaña. Las que tienen detalle llevan su propia pila, as�
 
 `(app)` se protege en un solo lugar: `Stack.Protected` en el [`_layout.tsx` raíz](../../src/app/_layout.tsx). Ninguna pantalla comprueba la sesión por su cuenta. Sin sesión, cualquier ruta de `(app)` lleva a la bienvenida; al cerrar sesión, se borra el historial.
 
-La sesión está en [`session-store.ts`](../../src/features/auth/application/session-store.ts), solo en memoria. Hasta que H1-09 la conecte con Supabase no hay cuentas: una development build ofrece «Entrar sin cuenta» y una build publicada no tiene forma de entrar.
+[`session-store.ts`](../../src/features/auth/application/session-store.ts) dice si hay sesión, y la lee del almacenamiento seguro antes del primer fotograma: no hay pantalla de espera ni parpadeo. Ver [sesión](flujos.md#sesión). La excepción a la protección es `/reset-password`, que abre un correo y por eso queda fuera de los dos grupos.
 
 ## Botón volver de Android
 
 | Dónde está | A dónde va |
 |---|---|
 | Detalle de un desafío o equipo | A su lista, también si se llegó por un enlace |
+| Un formulario de cuenta | A la bienvenida |
 | Actividad, Desafíos, Equipos o Perfil | A Explorar |
 | Explorar o bienvenida | Sale de la app |
 
@@ -53,9 +58,11 @@ La sesión está en [`session-store.ts`](../../src/features/auth/application/ses
 
 Todo enlace con el esquema `trailquest://` pasa por [`+native-intent.ts`](../../src/app/+native-intent.ts) antes de abrir una ruta. Solo abren las rutas de la [lista permitida](../../src/core/navigation/deep-link.ts): las secciones, el catálogo (que la protección quita de las builds publicadas) y `challenges/{id}` y `teams/{id}` con un UUID. Un parámetro inválido, una consulta (`?`) o un fragmento (`#`) llevan a la pantalla de ruta desconocida.
 
+Las dos excepciones son los enlaces de los correos, `sign-in` y `reset-password`, que sí traen consulta y fragmento. Zod solo deja pasar un código (un UUID) con su identificador de flujo, o un error de Supabase, del que se guarda únicamente que falló (`?link=failed`). Unos tokens en el enlace se rechazan.
+
 El detalle vuelve a validar su `id` con el mismo esquema de Zod, porque también se llega desde dentro de la app.
 
-Una ruta nueva **no se puede abrir por enlace hasta que se añade a la lista**. La recuperación de contraseña se añade en H1-09, con el esquema de Zod de lo que devuelva Supabase, que viaja en la consulta o en el fragmento. Un enlace abierto sin sesión termina en la bienvenida y no se recuerda para después de entrar.
+Una ruta nueva **no se puede abrir por enlace hasta que se añade a la lista**. Un enlace a una ruta protegida abierto sin sesión termina en la bienvenida y no se recuerda para después de entrar.
 
 ## Rutas tipadas
 
