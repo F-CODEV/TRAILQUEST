@@ -65,6 +65,9 @@ export const en: Messages = {
       checking: 'Checking the link',
       submit: 'Save password',
       offline: 'You are offline. When you have Internet, ask for a new link.',
+      signedInInvalid: 'The link no longer works. To get another one, sign out.',
+      signedInOffline:
+        'No connection. When you are online, sign out and ask for a new link.',
       doneTitle: 'Password changed',
       doneMessage: 'Use it the next time you sign in.',
       continue: 'Continue',

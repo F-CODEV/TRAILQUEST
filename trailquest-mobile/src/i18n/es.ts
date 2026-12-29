@@ -63,6 +63,9 @@ export const es = {
       checking: 'Comprobando el enlace',
       submit: 'Guardar contraseña',
       offline: 'Sin conexión. Cuando tengas Internet, pide un enlace nuevo.',
+      signedInInvalid: 'El enlace ya no sirve. Para pedir otro, cierra sesión.',
+      signedInOffline:
+        'Sin conexión. Cuando tengas Internet, cierra sesión y pide un enlace nuevo.',
       doneTitle: 'Contraseña cambiada',
       doneMessage: 'Úsala la próxima vez que entres.',
       continue: 'Continuar',

@@ -12,6 +12,7 @@ import { auth } from '../auth';
 import { newPasswordSchema, type NewPasswordValues } from '../domain/credentials';
 import { AuthField, inputKinds } from './auth-field';
 import { AuthFormTemplate } from './auth-form-template';
+import { SignOut } from './sign-out';
 import { useAuthAction } from './use-auth-action';
 import { useEmailLink } from './use-email-link';
 import { useSession } from './use-session';
@@ -70,22 +71,27 @@ export function ResetPasswordScreen() {
 
   if (link.outcome?.ok !== true || failure === 'invalid-link') {
     const offline = link.outcome?.ok === false && link.outcome.failure === 'offline';
+    // A new link is asked for without a session, so with one the way there is out.
+    const message = signedIn
+      ? offline
+        ? t.auth.resetPassword.signedInOffline
+        : t.auth.resetPassword.signedInInvalid
+      : offline
+        ? t.auth.resetPassword.offline
+        : t.auth.failures['invalid-link'];
 
     return (
       <AuthFormTemplate testID="reset-password-screen">
-        <Notice
-          message={
-            offline ? t.auth.resetPassword.offline : t.auth.failures['invalid-link']
-          }
-          testID="reset-password-invalid"
-          tone="weak"
-        />
+        <Notice message={message} testID="reset-password-invalid" tone="weak" />
         {signedIn ? (
-          <Button
-            label={t.auth.resetPassword.goHome}
-            onPress={goHome}
-            testID="reset-password-home"
-          />
+          <>
+            <Button
+              label={t.auth.resetPassword.goHome}
+              onPress={goHome}
+              testID="reset-password-home"
+            />
+            <SignOut />
+          </>
         ) : (
           <Button
             label={t.auth.resetPassword.requestAnother}

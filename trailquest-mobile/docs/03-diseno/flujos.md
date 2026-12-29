@@ -88,7 +88,7 @@ sequenceDiagram
 ```
 
 - Confirmar el correo abre `/sign-in`; recuperar la contraseña, `/reset-password`, que se ve con o sin sesión.
-- Un enlace de recuperación vencido, usado o abierto en otro teléfono lo dice y ofrece pedir otro.
+- Un enlace de recuperación vencido, usado o abierto en otro teléfono lo dice. Sin sesión, ofrece pedir otro. Con sesión, explica que antes hay que cerrarla y ofrece hacerlo ahí mismo, con el [aviso](#cerrar-sesión) de carreras sin sincronizar; después ofrece pedir otro.
 - Un enlace de confirmación que falla lleva a iniciar sesión. Auth responde lo mismo si venció que si ya se usó, así que la pantalla explica las dos salidas:
   - Usado, o abierto en otro teléfono: el correo ya está confirmado y basta entrar con la contraseña.
   - Vencido: el correo sigue sin confirmar. Crear la cuenta otra vez con el mismo correo envía otro enlace. La contraseña que vale es la del primer registro.

@@ -2,6 +2,7 @@ import { act, screen, userEvent, waitFor } from '@testing-library/react-native';
 import { renderRouter } from 'expo-router/testing-library';
 
 import { countUnsyncedActivities } from '@/features/activity/application/unsynced-activities';
+import { resetAuth } from '@/features/auth/auth';
 import { messages } from '@/i18n/messages';
 
 import { fakeSession, reply } from '../fakes/auth-server';
@@ -311,6 +312,35 @@ describe('the link of a password recovery', () => {
     await press('reset-password-home');
 
     expect(await shown('explore-screen')).toBeOnTheScreen();
+  });
+
+  it('lets someone who is already in sign out to ask for another one', async () => {
+    await storeSession();
+    await openLink('trailquest://reset-password?error=access_denied');
+    await shown('reset-password-invalid');
+    expect(screen.getByText(t.auth.resetPassword.signedInInvalid)).toBeOnTheScreen();
+
+    await press('profile-sign-out');
+
+    expect(await shown('reset-password-request-another')).toBeOnTheScreen();
+    await press('reset-password-request-another');
+    expect(await shown('forgot-password-screen')).toBeOnTheScreen();
+    expect(storedItems().size).toBe(0);
+  });
+
+  it('says the same way out when someone already in has no Internet', async () => {
+    const search = await askForLink();
+    await screen.unmount();
+    await storeSession();
+    // The app starts again, and reads what the device has.
+    resetAuth();
+    server.current.on('token:pkce', reply.offline);
+
+    await openLink(`trailquest://reset-password${search}`);
+
+    await shown('reset-password-invalid');
+    expect(screen.getByText(t.auth.resetPassword.signedInOffline)).toBeOnTheScreen();
+    expect(screen.getByTestId('profile-sign-out')).toBeOnTheScreen();
   });
 });
 
