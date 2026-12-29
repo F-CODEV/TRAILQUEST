@@ -20,7 +20,7 @@ async function looseValueLines(body) {
     '}',
   ].join('\n');
   const [result] = await eslint.lintText(code, {
-    filePath: join(root, 'src/app/index.tsx'),
+    filePath: join(root, 'src/app/(app)/(tabs)/index.tsx'),
   });
   assert.ok(!result.messages.some((message) => message.fatal), 'the sample must parse');
 

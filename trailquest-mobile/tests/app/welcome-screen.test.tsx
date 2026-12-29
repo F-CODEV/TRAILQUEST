@@ -1,7 +1,7 @@
 import { render, screen, userEvent } from '@testing-library/react-native';
 import Storage from 'expo-sqlite/kv-store';
 
-import HomeScreen from '@/app/index';
+import WelcomeScreen from '@/app/(auth)/welcome';
 import type { DeviceLocale } from '@/i18n/locale';
 import { ThemeProvider } from '@/theme/theme-provider';
 
@@ -14,16 +14,16 @@ const speak = (languageCode: 'es' | 'en') => {
   ]);
 };
 
-const renderHome = () => render(<HomeScreen />, { wrapper: ThemeProvider });
+const renderWelcome = () => render(<WelcomeScreen />, { wrapper: ThemeProvider });
 
-describe('HomeScreen', () => {
+describe('WelcomeScreen', () => {
   beforeEach(() => {
     Storage.clearSync();
     speak('en');
   });
 
   it('shows the product name as the screen header', async () => {
-    await renderHome();
+    await renderWelcome();
 
     expect(screen.getByRole('header', { name: 'TrailQuest' })).toBeOnTheScreen();
   });
@@ -34,7 +34,7 @@ describe('HomeScreen', () => {
   ] as const)('speaks the %s language of the device', async (code, tagline, dark) => {
     speak(code);
 
-    await renderHome();
+    await renderWelcome();
 
     expect(screen.getByText(tagline)).toBeOnTheScreen();
     expect(screen.getByRole('radio', { name: dark })).toBeOnTheScreen();
@@ -42,7 +42,7 @@ describe('HomeScreen', () => {
 
   it('lets the user set the theme by hand', async () => {
     const user = userEvent.setup();
-    await renderHome();
+    await renderWelcome();
     expect(screen.getByRole('radio', { name: 'System' })).toBeChecked();
 
     await user.press(screen.getByRole('radio', { name: 'Dark' }));

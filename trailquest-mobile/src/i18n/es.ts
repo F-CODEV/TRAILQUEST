@@ -1,8 +1,51 @@
 /** Spanish texts. Their shape is the type that every other language must have. */
 export const es = {
   appName: 'TrailQuest',
-  home: {
+  welcome: {
     tagline: 'Corre. Explora. Compite. Gana.',
+    devSignIn: 'Entrar sin cuenta (desarrollo)',
+  },
+  sections: {
+    explore: 'Explorar',
+    activity: 'Actividad',
+    challenges: 'Desafíos',
+    teams: 'Equipos',
+    profile: 'Perfil',
+  },
+  explore: {
+    emptyTitle: 'Aún no hay rutas',
+    emptyMessage: 'Aquí verás las rutas cercanas.',
+  },
+  activity: {
+    emptyTitle: 'Aún no hay carreras',
+    emptyMessage: 'Tus carreras aparecerán aquí.',
+  },
+  challenges: {
+    emptyTitle: 'Aún no hay desafíos',
+    emptyMessage: 'Aquí verás los desafíos abiertos.',
+    detailTitle: 'Desafío',
+    detailEmptyTitle: 'Sin datos del desafío',
+    detailMessage: 'Aquí verás sus reglas y tu progreso.',
+  },
+  teams: {
+    emptyTitle: 'Aún no tienes equipo',
+    emptyMessage: 'Aquí verás tus equipos.',
+    detailTitle: 'Equipo',
+    detailEmptyTitle: 'Sin datos del equipo',
+    detailMessage: 'Aquí verás sus miembros y la clasificación.',
+  },
+  profile: {
+    signOut: 'Cerrar sesión',
+  },
+  notFound: {
+    title: 'Esta pantalla no existe',
+    message: 'Revisa el enlace o vuelve al inicio.',
+    action: 'Ir al inicio',
+  },
+  unexpectedError: {
+    title: 'Algo salió mal',
+    message: 'No pudimos mostrar esta pantalla.',
+    retry: 'Reintentar',
   },
   theme: {
     title: 'Tema',
