@@ -3,6 +3,8 @@ const expoConfig = require('eslint-config-expo/flat');
 const prettierConfig = require('eslint-config-prettier/flat');
 const tseslint = require('typescript-eslint');
 
+const local = require('./eslint/no-loose-values');
+
 /** Rejects imports, with the reason shown to whoever writes the code. */
 const forbidImports = (group, message) => ({
   'no-restricted-imports': ['error', { patterns: [{ group, message }] }],
@@ -70,6 +72,12 @@ module.exports = defineConfig([
       ['**/templates/**', '**/features/**'],
       'Atomic design: shared organisms use atoms and molecules, never features.',
     ),
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/theme/colors.ts', 'src/i18n/**', '**/*.test.{ts,tsx}'],
+    plugins: { local },
+    rules: { 'local/no-loose-values': 'error' },
   },
   {
     files: ['**/*.test.{ts,tsx}'],

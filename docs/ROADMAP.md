@@ -29,7 +29,7 @@ El flujo avanza en orden, un paso a la vez. Se detiene en los pasos marcados `t�
 - [x] **H1-03** · Validación del token de Supabase y perfil propio · backend · PRD 9.2 · sonnet · requiere H1-02
 - [x] **H1-04** · Rate limiting, cabeceras de seguridad y CORS · backend · PRD 9.2 · sonnet · requiere H1-03
 - [x] **H1-05** · Contrato OpenAPI y cliente tipado generado · ambos · PRD 8.5 · sonnet · requiere H1-03
-- [ ] **H1-06** · Tokens de diseño, tema claro y oscuro, español e inglés · mobile · PRD 3 · sonnet · requiere H0-05
+- [x] **H1-06** · Tokens de diseño, tema claro y oscuro, español e inglés · mobile · PRD 3 · sonnet · requiere H0-05
 - [ ] **H1-07** · Átomos y moléculas del sistema de diseño · mobile · PRD 3, 4.3 · sonnet · requiere H1-06
 - [ ] **H1-08** · Navegación de cinco secciones y rutas protegidas · mobile · PRD 3.1 · sonnet · requiere H1-07
 - [ ] **H1-09** · Registro, inicio de sesión y recuperación de contraseña · mobile · PRD M01, 9.1 · sonnet · requiere H1-03, H1-08

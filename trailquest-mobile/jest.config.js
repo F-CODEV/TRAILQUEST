@@ -3,6 +3,7 @@ module.exports = {
   preset: 'jest-expo',
   // Watchman hangs on external drives, and nothing here needs it.
   watchman: false,
+  setupFilesAfterEnv: ['<rootDir>/tests/setup.ts'],
   moduleNameMapper: {
     '^@/assets/(.*)$': '<rootDir>/assets/$1',
     '^@/(.*)$': '<rootDir>/src/$1',
