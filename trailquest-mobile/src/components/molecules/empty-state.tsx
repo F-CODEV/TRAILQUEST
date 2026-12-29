@@ -2,10 +2,10 @@ import { StyleSheet, View } from 'react-native';
 
 import { spacing } from '@/theme/layout';
 
+import type { Action } from '../action';
 import { Button } from '../atoms/button';
 import { Icon, type IconName } from '../atoms/icon';
 import { Text } from '../atoms/text';
-import type { Action } from './notice';
 
 export interface EmptyStateProps {
   readonly title: string;

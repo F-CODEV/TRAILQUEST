@@ -23,5 +23,8 @@ export const touchTarget = { min: 48, run: 64 } as const;
 /** Icons grow with the text size of the device, from these sizes. */
 export const iconSize = { sm: 16, md: 24, lg: 48 } as const;
 
+/** From this text scale, what shares a line at the default size is stacked. */
+export const largeTextScale = 1.5;
+
 /** How a control looks while a finger is on it. */
 export const pressedOpacity = 0.7;

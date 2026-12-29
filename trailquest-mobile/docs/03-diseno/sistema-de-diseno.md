@@ -86,10 +86,12 @@ La app habla español o inglés según el orden de idiomas del teléfono; con cu
 
 | Nivel | Ejemplos | Puede usar |
 |---|---|---|
-| Átomos | `Text`, `Button`, `TextField`, `Icon`, `Badge` | Tokens |
+| Átomos | `Text`, `Button`, `TextField`, `Icon`, `Badge` | Tokens y los átomos básicos (`Text`, `Icon`, `Spinner`) |
 | Moléculas | `FormField`, `MetricTile`, `ListItem`, `Notice` | Átomos |
 | Organismos | `MetricsPanel`, `RunControls`, `SplitsChart` | Moléculas y átomos |
 | Plantillas | `MapSheetLayout`, `FormLayout` | Todo lo anterior, sin datos |
+
+Los átomos básicos son la excepción dentro de un mismo nivel: un botón o una insignia se escriben con ellos. Lo que comparten varias piezas y no es un componente, como el tipo `Action` o `useAnnouncement`, vive en la raíz de `src/components`.
 
 Lo que conoce una función concreta vive en `src/features/<función>/ui`, no aquí.
 
@@ -123,7 +125,7 @@ Para verlo todo en un teléfono: en una development build, «Abrir el catálogo�
 
 ### Reglas comunes
 
-- **Texto al 200 %:** ningún texto limita su escala ni vive en una caja de alto fijo; las filas saltan de línea y los iconos crecen con el texto. La única excepción es `metricHero`, que se mantiene en una línea y encoge. Las pantallas con contenido deben poder desplazarse.
+- **Texto al 200 %:** ningún texto limita su escala ni vive en una caja de alto fijo; el texto salta de línea y los iconos crecen con él. A partir de 1,5 veces el tamaño normal, `ListItem` pone el valor final bajo el título en lugar de al lado. La única excepción es `metricHero`, que se mantiene en una línea y encoge. Las pantallas con contenido deben poder desplazarse.
 - **Color:** un estado se dice con texto o forma además del color. El botón destructivo es de contorno: no existe un token de texto sobre `lost`.
 - **Deshabilitado:** `muted` sobre `surface`, sin transparencias.
 - **Textos:** las piezas reciben sus textos ya traducidos; solo `ConnectionStatus`, con un vocabulario fijo, los toma de `src/i18n`.

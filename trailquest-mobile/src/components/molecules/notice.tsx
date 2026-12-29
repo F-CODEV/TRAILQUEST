@@ -3,6 +3,7 @@ import { StyleSheet, View } from 'react-native';
 import { borderWidth, radius, spacing } from '@/theme/layout';
 import { useTheme } from '@/theme/theme-provider';
 
+import type { Action } from '../action';
 import { Button } from '../atoms/button';
 import { Icon, type IconName } from '../atoms/icon';
 import { Text } from '../atoms/text';
@@ -17,11 +18,6 @@ const icons: Readonly<Record<NoticeTone, IconName>> = {
   weak: 'warning',
   lost: 'error',
 };
-
-export interface Action {
-  readonly label: string;
-  readonly onPress: () => void;
-}
 
 export interface NoticeProps {
   readonly tone: NoticeTone;

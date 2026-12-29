@@ -2,10 +2,37 @@ import { screen, userEvent } from '@testing-library/react-native';
 
 import { touchTarget } from '@/theme/layout';
 
-import { renderWithTheme } from '../../../tests/render';
+import { renderWithTheme, setTextScale } from '../../../tests/render';
 import { ListItem } from './list-item';
 
 describe('ListItem', () => {
+  beforeEach(() => {
+    setTextScale(1);
+  });
+
+  it.each([
+    { fontScale: 1, place: 'beside', stacked: false },
+    { fontScale: 2, place: 'under', stacked: true },
+  ])(
+    'puts the short value $place the title at a text scale of $fontScale',
+    async ({ fontScale, stacked }) => {
+      setTextScale(fontScale);
+
+      await renderWithTheme(
+        <ListItem
+          icon="success"
+          onPress={jest.fn()}
+          title="River loop"
+          trailing="Being checked"
+        />,
+      );
+
+      // Sharing the column of the title, the value takes none of its width.
+      const column = screen.getByText('River loop').parent;
+      expect(screen.getByText('Being checked').parent === column).toBe(stacked);
+    },
+  );
+
   it('is a button named by all it says when it opens something', async () => {
     const onPress = jest.fn();
     const user = userEvent.setup();

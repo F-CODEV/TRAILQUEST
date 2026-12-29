@@ -18,9 +18,6 @@ const { catalog } = messages.en;
 /** `renderRouter` returns the queries of the library, which resolve once mounted. */
 const open = (url: string) => renderRouter('src/app', { initialUrl: url });
 
-const style = (value: unknown) =>
-  ReactNative.StyleSheet.flatten(value as ReactNative.StyleProp<ReactNative.ViewStyle>);
-
 describe('component catalog', () => {
   const development = __DEV__;
 
@@ -81,8 +78,7 @@ describe('component catalog', () => {
           expect(text.props['adjustsFontSizeToFit']).toBe(true);
         }
         for (let box: typeof text | null = text; box !== null; box = box.parent) {
-          expect(style(box.props['style'])?.height).toBeUndefined();
-          expect(style(box.props['style'])?.maxHeight).toBeUndefined();
+          expect(box).toHaveStyle({ height: undefined, maxHeight: undefined });
         }
       }
       for (const button of screen.getAllByRole('button')) {

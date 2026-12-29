@@ -1,6 +1,6 @@
-import { Pressable, StyleSheet, View } from 'react-native';
+import { Pressable, StyleSheet, useWindowDimensions, View } from 'react-native';
 
-import { pressedOpacity, spacing, touchTarget } from '@/theme/layout';
+import { largeTextScale, pressedOpacity, spacing, touchTarget } from '@/theme/layout';
 
 import { Icon, type IconName } from '../atoms/icon';
 import { Text } from '../atoms/text';
@@ -28,6 +28,14 @@ export function ListItem({
 }: ListItemProps) {
   const name = [title, subtitle, trailing].filter(Boolean).join(', ');
   const tone = disabled ? 'muted' : 'ink';
+  const { fontScale } = useWindowDimensions();
+  // Beside large text, the value would leave the title only a few letters per line.
+  const stacked = fontScale >= largeTextScale;
+  const value = trailing !== undefined && (
+    <Text style={!stacked && styles.trailing} tone="muted" variant="label">
+      {trailing}
+    </Text>
+  );
 
   const content = (
     <>
@@ -39,12 +47,9 @@ export function ListItem({
             {subtitle}
           </Text>
         )}
+        {stacked && value}
       </View>
-      {trailing !== undefined && (
-        <Text style={styles.trailing} tone="muted" variant="label">
-          {trailing}
-        </Text>
-      )}
+      {!stacked && value}
     </>
   );
 

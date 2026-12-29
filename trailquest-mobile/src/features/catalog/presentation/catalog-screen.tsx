@@ -177,6 +177,13 @@ export function CatalogScreen() {
           <ListItem disabled onPress={press} title={sample.routeName} />
           <Divider />
           <ListItem title={sample.routeName} trailing={sample.synced} />
+          <Divider />
+          <ListItem
+            icon="info"
+            onPress={press}
+            title={sample.routeName}
+            trailing={sample.pending}
+          />
         </Section>
 
         <Section title={sections.notices}>
