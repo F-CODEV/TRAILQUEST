@@ -57,7 +57,14 @@ export function createSecureSessionStorage(store: SecureStore) {
     return headerSchema.parse(JSON.parse(stored));
   };
 
+  /**
+   * Being removed counts as removed. Otherwise a renewal that answers meanwhile
+   * finds the session still there, and saves it again.
+   */
+  const removing = new Set<string>();
+
   const getItem = (key: string): string | null => {
+    if (removing.has(key)) return null;
     try {
       const header = readHeader(key);
       if (header === null) return null;
@@ -119,7 +126,10 @@ export function createSecureSessionStorage(store: SecureStore) {
   return {
     getItem,
     setItem: (key: string, value: string) => inTurn(() => write(key, value)),
-    removeItem: (key: string) => inTurn(() => remove(key)),
+    removeItem: (key: string) => {
+      removing.add(key);
+      return inTurn(() => remove(key)).finally(() => removing.delete(key));
+    },
   };
 }
 

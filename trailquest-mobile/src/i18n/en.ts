@@ -37,7 +37,7 @@ export const en: Messages = {
     },
     signIn: {
       title: 'Sign in',
-      submit: 'Enter',
+      submit: 'Sign in',
       forgotPassword: 'I forgot my password',
       noAccount: 'Create an account',
       confirming: 'Confirming your email',

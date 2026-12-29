@@ -165,6 +165,8 @@ export function createSupabaseAuth({
       const token = storedSession()?.access_token;
       await storage.removeItem(STORAGE_KEY);
       publish();
+      // A link opened before must be checked again: its session is gone.
+      opened.clear();
       // Revoking it on the server is worth trying, not waiting for.
       if (token !== undefined) {
         void client.admin.signOut(token, 'local').catch(() => undefined);

@@ -242,6 +242,42 @@ describe('signing in and out', () => {
   });
 });
 
+describe('a renewal that answers while the session is being removed', () => {
+  it('does not save it again', async () => {
+    const { open, server, store, changes } = await setUp({
+      stored: fakeSession('old', -60),
+    });
+    let arrive: (response: Promise<Response>) => void = () => undefined;
+    server.on(
+      'token:refresh_token',
+      () =>
+        new Promise((resolve) => {
+          arrive = resolve;
+        }),
+    );
+    // The secure store of the device takes its time to delete.
+    const remove = store.deleteItemAsync;
+    let finish: () => void = () => undefined;
+    const slow = new Promise<void>((resolve) => {
+      finish = resolve;
+    });
+    jest
+      .spyOn(store, 'deleteItemAsync')
+      .mockImplementation((key) => slow.then(() => remove(key)));
+    const auth = open();
+    await jest.advanceTimersByTimeAsync(0);
+
+    const leaving = auth.signOut();
+    arrive(reply.ok(fakeSession('renewed'))());
+    await jest.advanceTimersByTimeAsync(0);
+    finish();
+    await settle(leaving);
+
+    expect(store.items.size).toBe(0);
+    expect(changes.at(-1)).toBe(false);
+  });
+});
+
 describe('emails that do not tell who has an account', () => {
   const password = 'correct horse';
 
@@ -370,6 +406,18 @@ describe('the link of an email', () => {
 
     expect(outcomes).toEqual([{ ok: true }, { ok: true }]);
     expect(context.server.callsTo('token:pkce')).toHaveLength(1);
+  });
+
+  it('is checked again after signing out', async () => {
+    const context = await setUp();
+    const flowId = await askForLink(context);
+    const auth = context.open();
+    await settle(auth.openEmailLink({ code: 'code-1', flowId }));
+    await settle(auth.signOut());
+
+    const outcome = await settle(auth.openEmailLink({ code: 'code-1', flowId }));
+
+    expect(outcome).toEqual({ ok: false, failure: 'invalid-link' });
   });
 
   it('is refused on a phone that did not ask for it', async () => {
