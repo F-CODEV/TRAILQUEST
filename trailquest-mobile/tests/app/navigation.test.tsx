@@ -200,6 +200,37 @@ describe('deep links', () => {
     expect(shown('not-found-screen')).toBeOnTheScreen();
   });
 
+  it('leaves nothing behind after a rejected link that arrived in use', async () => {
+    const user = userEvent.setup();
+    await openLink('trailquest://');
+    await act(() => {
+      for (const [, listener] of linkListener.mock.calls) {
+        listener({ url: 'trailquest://nowhere' });
+      }
+    });
+
+    await user.press(screen.getByRole('button', { name: t.notFound.action }));
+    expect(shown('explore-screen')).toBeOnTheScreen();
+    await pressBack();
+
+    expect(exit).toHaveBeenCalledTimes(1);
+  });
+
+  it('leaves the section on its list after a detail with a bad value', async () => {
+    const user = userEvent.setup();
+    await open('/');
+    await user.press(screen.getByTestId('tab-teams'));
+    await act(() => {
+      router.push('/teams/123');
+    });
+
+    await user.press(screen.getByRole('button', { name: t.notFound.action }));
+    expect(shown('explore-screen')).toBeOnTheScreen();
+    await user.press(screen.getByTestId('tab-teams'));
+
+    expect(shown('teams-screen')).toBeOnTheScreen();
+  });
+
   it.each(['/challenges/123', '/teams/123'] as const)(
     'also validates the parameter of %s inside the app',
     async (path) => {

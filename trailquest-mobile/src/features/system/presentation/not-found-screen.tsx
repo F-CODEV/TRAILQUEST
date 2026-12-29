@@ -18,6 +18,8 @@ export function NotFoundScreen() {
         action={{
           label: t.notFound.action,
           onPress: () => {
+            // Clears what is above the section, or this screen would stay in history.
+            if (router.canDismiss()) router.dismissAll();
             router.replace('/');
           },
         }}

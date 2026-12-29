@@ -18,6 +18,7 @@ describe('resolveSystemLink', () => {
     `trailquest://expo-development-client/?url=${encodeURIComponent('http://10.0.0.5:8081/--/nowhere')}`,
     'http://10.0.0.5:8081/profile',
     'trailquest://nowhere',
+    'trailquest://activity?__expo_url=http%3A%2F%2F%25',
   ])('rejects %s', (link) => {
     expect(resolveSystemLink(link)).toBe(invalidLinkPath);
   });

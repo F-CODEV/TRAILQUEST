@@ -97,7 +97,7 @@ Lo que conoce una función concreta vive en `src/features/<función>/ui`, no aqu
 
 ## Catálogo
 
-Para verlo todo en un teléfono: en una development build, «Abrir el catálogo» en la pantalla de inicio, o el enlace `trailquest://catalog`. Ahí se cambia el tema. La ruta está protegida y **no existe en una build publicada** ([`_layout.tsx`](../../src/app/_layout.tsx)). Una pieza nueva se añade también al [catálogo](../../src/features/catalog/presentation/catalog-screen.tsx).
+Para verlo todo en un teléfono: en una development build, «Abrir el catálogo» en la pantalla de bienvenida, o el enlace `trailquest://catalog`. Ahí se cambia el tema. La ruta está protegida y **no existe en una build publicada** ([`_layout.tsx`](../../src/app/_layout.tsx)). Una pieza nueva se añade también al [catálogo](../../src/features/catalog/presentation/catalog-screen.tsx).
 
 ### Átomos
 
@@ -122,6 +122,16 @@ Para verlo todo en un teléfono: en una development build, «Abrir el catálogo�
 | [`Notice`](../../src/components/molecules/notice.tsx) | Aviso | `info`, `good`, `weak`, `lost`; acción opcional | Se anuncia al aparecer; `weak` y `lost` son alertas |
 | [`EmptyState`](../../src/components/molecules/empty-state.tsx) | Estado vacío | Acción opcional | Título como encabezado |
 | [`ConnectionStatus`](../../src/components/molecules/connection-status.tsx) | Estado de conexión | Con y sin conexión | Se anuncia cuando cambia |
+
+### Plantillas
+
+| Pieza | Para qué | Variantes |
+|---|---|---|
+| [`ScreenTemplate`](../../src/components/templates/screen-template.tsx) | Base de cada pantalla: fondo, áreas seguras, desplazamiento y título | Sin título si ya hay cabecera; `centered`; `edges` según las barras que haya |
+
+### Barra de secciones
+
+Cinco pestañas con icono y nombre; la activa va en `accent` y el resto en `muted`. La barra tiene alto fijo: sus iconos no crecen con el texto (`Icon fixed`). Sus nombres crecen o no según cada sistema y pueden recortarse; el lector de pantalla los dice completos. Se revisa en un teléfono (H6-05).
 
 ### Reglas comunes
 
